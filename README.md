@@ -70,10 +70,10 @@ flowchart LR
 ## Cách học đúng thiết kế
 
 1. **Nghe (15p):** phát video, phụ đề mặc định **ẩn** — đoán ý từ ngữ cảnh trước.
-2. **Khung/Chunks (20p):** bấm *Hiện phụ đề Anh* để thấy câu + highlight chunk đã lưu; **bấm vào từ/cụm** trong phụ đề (`Shift`+click = cụm 3 từ) để lưu vào SRS và xem bản dịch khi cần.
+2. **Khung/Chunks (20p):** bấm *Hiện phụ đề Anh* để thấy câu + highlight chunk đã lưu; **bôi đen từ/cụm từ rồi ấn phím `S`** để lưu vào SRS (hoặc click vào 1 từ).
 3. **Nói/Shadowing (25p):** bật A-B Loop, nghe 0.8x rồi đuổi theo ở 1.0x; thu âm bằng nút đỏ, nghe lại để tự kiểm chứng.
 
-**Phím tắt:** `Space` phát/dừng · `R` bật/tắt A-B Loop · `←/→` câu trước/sau · `V` ẩn/hiện phụ đề Anh.
+**Phím tắt:** `Space` phát/dừng · `S` lưu chunk đang bôi đen vào SRS · `R` bật/tắt A-B Loop · `←/→` câu trước/sau · `V` ẩn/hiện phụ đề Anh.
 
 ## Tài liệu nội bộ
 

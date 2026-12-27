@@ -179,12 +179,11 @@ function renderCaption() {
       (isSaved ? "<mark>" + escapeHtml(w) + "</mark>" : escapeHtml(w)) + "</span>";
   }).join(" ");
 
-  // Click 1 từ -> thử mở rộng thành 2-3 từ (chunk ngắn) qua prompt? Không: lưu ngay từ click,
-  // cho phép click tiếp từ kề để mở rộng bằng cách chọn dải? Giữ đơn giản: 1 lần click = 1 chunk
-  // gồm từ đó (mở rộng bằng Shift+click sang từ bên phải — xem handler).
+  // Click trực tiếp 1 từ vẫn lưu nhanh từ đó
   box.querySelectorAll(".word").forEach(function (el) {
-    el.addEventListener("click", function (ev) {
-      onWordClick(el, ev, seg);
+    el.addEventListener("click", function () {
+      var word = el.getAttribute("data-word");
+      if (word) addChunk(word, seg);
     });
   });
 
@@ -193,17 +192,31 @@ function renderCaption() {
   }
 }
 
-function onWordClick(el, ev, seg) {
-  var words = Array.prototype.map.call(
-    $("captionText").querySelectorAll(".word"),
-    function (n) { return n.getAttribute("data-word"); }
-  );
-  var idx = words.indexOf(el.getAttribute("data-word"));
-  // Shift+click: lấy thêm 2 từ tiếp theo (chunk 3 từ). Click thường: 1 từ.
-  var take = ev.shiftKey ? 3 : 1;
-  var chunk = words.slice(idx, idx + take).join(" ").trim();
-  if (!chunk) return;
-  addChunk(chunk, seg);
+function cleanChunkText(text) {
+  if (!text) return "";
+  // Bỏ dấu câu bao ngoài [ ] ( ) " ' , . ! ? nhưng giữ dấu nối giữa từ như stand-up
+  return text.trim()
+    .replace(/^[\s"'“”‘’.,!?;:()[\]{}—–-]+/, "")
+    .replace(/[\s"'“”‘’.,!?;:()[\]{}—–-]+$/, "")
+    .replace(/\s+/g, " ");
+}
+
+function saveSelectedTextAsChunk() {
+  var sel = window.getSelection ? window.getSelection() : null;
+  var rawText = sel ? sel.toString() : "";
+  var chunk = cleanChunkText(rawText);
+
+  if (!chunk) {
+    $("chunkHint").textContent = "Hãy dùng chuột bôi đen từ/cụm trong phụ đề rồi ấn phím S.";
+    return;
+  }
+  // Giới hạn hợp lý: không lưu cả đoạn văn quá 15 từ vào SRS làm chunk
+  var wordCount = chunk.split(/\s+/).length;
+  if (wordCount > 15) {
+    $("chunkHint").textContent = "Cụm quá dài (" + wordCount + " từ). Nên bôi đen cụm ngắn 1–5 từ để học.";
+    return;
+  }
+  addChunk(chunk, state.currentSegment);
 }
 
 function addChunk(chunk, seg) {
@@ -552,6 +565,10 @@ function bindControls() {
     if (e.code === "Space") {
       e.preventDefault();
       window.Player.togglePlay();
+    } else if (e.key === "s" || e.key === "S") {
+      // Phím tắt bôi đen + ấn S để lưu chunk vào SRS
+      e.preventDefault();
+      saveSelectedTextAsChunk();
     } else if (e.key === "r" || e.key === "R") {
       var t = $("loopToggle");
       t.checked = !t.checked;

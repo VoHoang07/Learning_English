@@ -142,7 +142,8 @@ kbd {
 .subtitle {
   border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fbfdff;
 }
-.caption-text { font-size: 20px; line-height: 1.5; margin: 0 0 6px; min-height: 30px; }
+.caption-text { font-size: 20px; line-height: 1.5; margin: 0 0 6px; min-height: 30px; user-select: text; }
+.caption-text::selection, .caption-text *::selection { background: #bae6fd; color: #0369a1; }
 .caption-text .word { cursor: pointer; border-radius: 4px; padding: 0 1px; }
 .caption-text .word:hover { background: var(--accent-soft); }
 .caption-text mark { background: #fde68a; border-radius: 4px; padding: 0 2px; }
