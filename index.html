@@ -66,10 +66,10 @@
   </div>
 
   <main class="layout-container">
-    <!-- SCENE 1: NGHE & NHẶT CHUNK (Layout 2 cột ngang: Video bên trái + Chữ chạy bên phải) -->
+    <!-- SCENE 1: BỐ CỤC KHOA HỌC DUAL-FOCUS (Sub to sát đáy video + Cột ngữ cảnh 3 câu bên phải) -->
     <section id="scene1" class="scene-view scene-1">
-      <!-- Cột Trái: Video Player & Điều khiển -->
-      <div class="panel stage-left">
+      <!-- CỘT TRÁI: KHUNG HỌC TRUNG TÂM (Trọng tâm mắt nhìn: Video + Dòng Sub to sát đáy) -->
+      <div class="panel stage-left focus-stage">
         <div class="scene-header-strip">
           <div class="lesson-picker-row">
             <span class="scene-tag">SCENE 1 · VIDEO</span>
@@ -97,8 +97,21 @@
           </div>
         </div>
 
+        <!-- 🎯 SUBTITLES FOCUS BAR (Nằm ngay sát đáy video - khoảng cách mắt = 0cm) -->
+        <div id="subtitlesFocusBar" class="subtitles-focus-bar">
+          <div class="focus-bar-header">
+            <span class="focus-tag">PHỤ ĐỀ TRỌNG TÂM (LẦN 2)</span>
+            <span id="focusTimeBadge" class="focus-time-badge">0:00</span>
+          </div>
+          <div id="focusCaptionText" class="focus-caption-text">
+            Bấm Phát (Space) để nghe. Lần 1 nghe chay; Lần 2 bôi đen cụm từ ở đây rồi ấn S.
+          </div>
+          <p id="focusCaptionTrans" class="focus-caption-trans hidden"></p>
+        </div>
+
+        <!-- Thanh điều khiển tinh gọn ngay dưới dòng sub -->
         <div class="controls compact-controls">
-          <button id="playBtn" class="btn primary small" type="button">▶ Phát / Tạm dừng <kbd>Space</kbd></button>
+          <button id="playBtn" class="btn primary small" type="button">▶ Phát / Dừng <kbd>Space</kbd></button>
           <button id="prevBtn" class="btn small" type="button">← Câu trước</button>
           <button id="nextBtn" class="btn small" type="button">Câu sau →</button>
           <div class="rate-group" role="group" aria-label="Tốc độ phát">
@@ -107,30 +120,21 @@
             <button class="btn rate small" type="button" data-rate="1.25">1.25x</button>
           </div>
           <label class="toggle compact-toggle"><input id="loopToggle" type="checkbox" /> A-B Loop <kbd>R</kbd></label>
+          <button id="showViBtn" class="btn small ghost" type="button">Dịch câu này</button>
+          <button id="saveSelectionBtn" class="btn small primary" type="button">➕ Lưu cụm đang bôi đen <kbd>S</kbd></button>
         </div>
-
-        <!-- Thanh phụ đề câu hiện tại (thu gọn làm thanh nhắc nhở) -->
-        <div id="captionBox" class="subtitle compact-subtitle">
-          <div class="subtitle-actions">
-            <button id="showEnBtn" class="btn small" type="button">Hiện/Ẩn phụ đề <kbd>V</kbd></button>
-            <button id="showViBtn" class="btn small" type="button">Dịch câu đang phát</button>
-            <button id="saveSelectionBtn" class="btn small primary" type="button">➕ Lưu cụm đang bôi đen <kbd>S</kbd></button>
-            <span id="chunkHint" class="hint inline">Bôi đen từ bên màn chữ chạy rồi ấn S.</span>
-          </div>
-          <p id="captionTrans" class="caption-trans hidden"></p>
-        </div>
+        <p id="chunkHint" class="hint focus-hint">Mẹo: Bôi đen chữ ngay dòng phụ đề to ở trên rồi ấn phím S để lưu vào SRS.</p>
       </div>
 
-      <!-- Cột Phải: MÀN HÌNH CHỮ CHẠY (Mặc định CHE RÈM cho Lần 1: Chỉ Nghe Tai Chay) -->
-      <div class="panel stage-right transcript-stream-panel">
+      <!-- CỘT PHẢI: NGỮ CẢNH 3 CÂU & CHUNKS ĐÃ NHẶT (Context Rail) -->
+      <div class="panel stage-right context-rail-panel">
         <div class="panel-head">
           <div class="stream-head-title">
-            <h2>📜 Lời thoại &amp; Nhặt Chunks</h2>
-            <span class="hint inline" id="streamModeHint">Lần 1: Che lời thoại để luyện tai nghe</span>
+            <h2>🧭 Ngữ cảnh &amp; Chunks đã nhặt</h2>
+            <span class="hint inline" id="streamModeHint">Không làm mỏi mắt</span>
           </div>
           <div class="stream-head-actions">
             <button id="toggleCurtainBtn" class="btn small" type="button">👁 Mở lời thoại (Lần 2)</button>
-            <span id="streamCounter" class="badge">0 câu</span>
           </div>
         </div>
 
@@ -140,14 +144,47 @@
             <div class="curtain-content">
               <span class="curtain-icon">🎧</span>
               <h3>Lần 1: Nghe "Tai Chay"</h3>
-              <p>Nguyên lý: Nghe trọn vẹn video lần đầu không nhìn chữ, để tai và não tự phán đoán âm thanh và bối cảnh.</p>
-              <button id="unlockCurtainBtn" class="btn primary" type="button">🔓 Tôi đã nghe xong lần 1 · Mở lời thoại để nhặt Chunks</button>
+              <p>Chỉ nhìn video và nghe âm thanh không nhìn chữ. Não sẽ tự bắt nối âm và ngữ điệu.</p>
+              <button id="unlockCurtainBtn" class="btn primary" type="button">🔓 Đã nghe xong lần 1 · Mở Subtitles &amp; Chunks</button>
             </div>
           </div>
 
-          <!-- DANH SÁCH LỜI THOẠI CHỮ CHẠY (Lộ ra ở Lần 2) -->
-          <div id="transcriptStream" class="transcript-stream-box blur-locked" tabindex="0">
-            <p class="hint">Đang tải transcript...</p>
+          <!-- KHUNG NGỮ CẢNH 3 CÂU (Quá khứ - Hiện tại - Tương lai) -->
+          <div id="contextRailBox" class="context-rail-box blur-locked">
+            <div class="rail-section-title">3 CÂU LIÊN TIẾP (ĐỐI CHIẾU NHANH)</div>
+            
+            <!-- Câu trước -->
+            <div id="railPrevSentence" class="rail-sentence prev">
+              <span class="rail-label">CÂU TRƯỚC</span>
+              <p class="rail-text" id="railPrevText">—</p>
+            </div>
+
+            <!-- Câu hiện tại (ĐANG PHÁT) -->
+            <div id="railCurrentSentence" class="rail-sentence current">
+              <div class="rail-current-head">
+                <span class="rail-label active-label">🔥 ĐANG NÓI</span>
+                <span id="railCurrentTime" class="stream-time">0:00</span>
+              </div>
+              <p class="rail-text" id="railCurrentText">Bấm Phát để bắt đầu...</p>
+              <p class="rail-trans hidden" id="railCurrentTrans"></p>
+            </div>
+
+            <!-- Câu sau -->
+            <div id="railNextSentence" class="rail-sentence next">
+              <span class="rail-label">CÂU TIẾP THEO</span>
+              <p class="rail-text" id="railNextText">—</p>
+            </div>
+
+            <!-- KHAY CHUNKS ĐÃ NHẶT TRONG BÀI NÀY -->
+            <div class="collected-chunks-section">
+              <div class="collected-head">
+                <span class="rail-label">CHUNKS ĐÃ LƯU TRONG BÀI NÀY</span>
+                <span id="collectedCounter" class="badge">0</span>
+              </div>
+              <div id="collectedChips" class="collected-chips-box">
+                <p class="hint empty-chip-hint">Chưa nhặt chunk nào. Bôi đen từ ở dòng Sub rồi ấn S.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

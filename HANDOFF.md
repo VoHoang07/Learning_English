@@ -45,6 +45,7 @@ Chi tiết bắt buộc nằm ở `AGENT.md` (đọc đầu mỗi lượt). Lỗ
 | 2026-07-14 | Thẻ ôn SRS nâng cấp thành flashcard 2 mặt (Mặt 1: Nghĩa Việt + Cloze che từ; Mặt 2: Chunk + Nút nghe lại audio gốc) | Ép retrieval tự bật ra tiếng Anh từ nghĩa, có neo âm thanh câu hát/nói gốc |
 | 2026-07-14 | Bổ sung chủ đề `Music` vào pipeline ingest và bộ lọc | Cho phép dùng bài hát làm nguồn luyện chunk tự nhiên |
 | 2026-07-14 | 60-Minute Hard-Lock Protocol: 3 Scene tách rời hoàn toàn (15p Nghe -> 20p SRS -> 25p Shadowing) | Đếm ngược không thể dừng (no pause); tự chuyển cảnh và khoá cứng màn cũ; giải quyết dứt điểm vấn đề học quá giờ gây burn out |
+| 2026-07-14 | Bố cục khoa học Dual-Focus: Sub Focus Bar 22px sát đáy video + Cột 3 câu liên tiếp (quá khứ - hiện tại - tương lai) & Khay Chunks đã nhặt | Tránh mỏi mắt do đảo mắt liên tục (split attention) và loại bỏ pre-reading quá tải |
 
 ## 5. Cấu trúc hiện tại & tiến độ v1
 

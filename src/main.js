@@ -86,7 +86,7 @@ function initPlayer() {
     window.Player.onSegmentChange = function (idx, seg) {
       state.currentIndex = idx;
       state.currentSegment = seg;
-      updateActiveStreamLine(idx);
+      updateDualFocusDisplay(idx);
     };
     window.Player.onLoop = function () { /* lặp lại câu */ };
 
@@ -151,21 +151,24 @@ function renderLessonPicker() {
 function setCurtainState(isOpen) {
   state.isCurtainOpen = !!isOpen;
   var overlay = $("curtainOverlay");
-  var streamBox = $("transcriptStream");
+  var railBox = $("contextRailBox");
   var toggleBtn = $("toggleCurtainBtn");
   var modeHint = $("streamModeHint");
 
   if (overlay) overlay.classList.toggle("revealed", state.isCurtainOpen);
-  if (streamBox) streamBox.classList.toggle("blur-locked", !state.isCurtainOpen);
+  if (railBox) railBox.classList.toggle("blur-locked", !state.isCurtainOpen);
 
   if (toggleBtn) {
-    toggleBtn.textContent = state.isCurtainOpen ? "🔒 Đóng rèm (Nghe lại lần 1)" : "👁 Mở lời thoại (Lần 2)";
+    toggleBtn.textContent = state.isCurtainOpen ? "🔒 Đóng rèm (Nghe lại lần 1)" : "👁 Mở Sub & Chunks (Lần 2)";
   }
   if (modeHint) {
     modeHint.textContent = state.isCurtainOpen
-      ? "Lần 2: Bôi đen từ/cụm rồi ấn phím S để lưu"
-      : "Lần 1: Che lời thoại để luyện tai nghe";
+      ? "Lần 2: Bôi đen từ/cụm ở dòng Sub rồi ấn S"
+      : "Lần 1: Nghe tai chay — không nhìn chữ";
   }
+
+  // Cập nhật lại hiển thị của dòng Subtitle dưới video
+  updateDualFocusDisplay(state.currentIndex);
 }
 
 function selectLesson(id) {
@@ -178,7 +181,8 @@ function selectLesson(id) {
   $("openYoutube").href = "https://www.youtube.com/watch?v=" + lesson.youtubeId;
 
   renderLessonPicker();
-  renderTranscriptStream();
+  renderCollectedChips();
+  updateDualFocusDisplay(0);
 
   if (window.Player.ready) {
     window.Player.loadLesson(lesson.youtubeId, lesson.segments);
@@ -186,73 +190,102 @@ function selectLesson(id) {
     if (lesson.segments[0]) {
       state.currentSegment = lesson.segments[0];
       state.currentIndex = 0;
-      updateActiveStreamLine(0);
+      updateDualFocusDisplay(0);
     }
   }
 }
 
-/* ---------------- MÀN HÌNH CHỮ CHẠY (Transcript Stream) ---------------- */
-function renderTranscriptStream() {
-  var box = $("transcriptStream");
-  var counter = $("streamCounter");
-  if (!box) return;
+/* ---------------- BỐ CỤC DUAL-FOCUS: SUB DƯỚI VIDEO + NGỮ CẢNH 3 CÂU ---------------- */
+function highlightSavedWords(text) {
+  if (!text) return "";
+  var saved = savedChunksSet();
+  var words = text.split(/\s+/).filter(Boolean);
+  return words.map(function (w) {
+    var clean = w.replace(/[^\w'-]/g, "");
+    var isSaved = saved[clean.toLowerCase()];
+    return isSaved ? "<mark>" + escapeHtml(w) + "</mark>" : escapeHtml(w);
+  }).join(" ");
+}
 
+function updateDualFocusDisplay(idx) {
   if (!state.currentLesson || !state.currentLesson.segments || !state.currentLesson.segments.length) {
-    box.innerHTML = '<p class="hint">Chưa chọn bài học nào.</p>';
-    if (counter) counter.textContent = "0 câu";
+    return;
+  }
+  var segments = state.currentLesson.segments;
+  idx = Math.max(0, Math.min(segments.length - 1, (typeof idx === "number" ? idx : 0)));
+  state.currentIndex = idx;
+  state.currentSegment = segments[idx];
+
+  var cur = segments[idx];
+  var prev = idx > 0 ? segments[idx - 1] : null;
+  var next = idx < segments.length - 1 ? segments[idx + 1] : null;
+
+  // 1. Cập nhật SUBTITLES FOCUS BAR (Sát đáy video)
+  var focusTextEl = $("focusCaptionText");
+  var focusBadge = $("focusTimeBadge");
+  var focusTrans = $("focusCaptionTrans");
+  if (focusBadge) focusBadge.textContent = fmtNum(cur.start);
+  if (focusTrans) focusTrans.classList.add("hidden");
+
+  if (focusTextEl) {
+    if (!state.isCurtainOpen) {
+      // Lần 1: Nghe chay — che mờ chữ
+      focusTextEl.innerHTML = '<span style="color: #94a3b8; font-weight: 500; font-size: 18px;">🎧 Lần 1: Nghe tai chay (bấm "Mở Sub & Chunks" để lộ chữ)</span>';
+    } else {
+      // Lần 2: Hiện to rõ, highlight chunk
+      focusTextEl.innerHTML = highlightSavedWords(cur.text);
+    }
+  }
+
+  // 2. Cập nhật HỘP 3 CÂU BÊN PHẢI (Context Rail)
+  var prevTextEl = $("railPrevText");
+  var curTextEl = $("railCurrentText");
+  var nextTextEl = $("railNextText");
+  var curTimeEl = $("railCurrentTime");
+  var railTrans = $("railCurrentTrans");
+
+  if (prevTextEl) prevTextEl.innerHTML = prev ? highlightSavedWords(prev.text) : "— (Bắt đầu bài học)";
+  if (curTextEl) curTextEl.innerHTML = highlightSavedWords(cur.text);
+  if (nextTextEl) nextTextEl.innerHTML = next ? highlightSavedWords(next.text) : "— (Hết bài học)";
+  if (curTimeEl) curTimeEl.textContent = fmtNum(cur.start);
+  if (railTrans) railTrans.classList.add("hidden");
+}
+
+function renderCollectedChips() {
+  var box = $("collectedChips");
+  var counter = $("collectedCounter");
+  if (!box || !state.currentLesson) return;
+
+  var currentVideoId = state.currentLesson.youtubeId;
+  var chips = state.cards.filter(function (c) {
+    return c.youtubeId === currentVideoId;
+  });
+
+  if (counter) counter.textContent = chips.length;
+
+  if (!chips.length) {
+    box.innerHTML = '<p class="hint empty-chip-hint">Chưa nhặt chunk nào. Bôi đen từ ở dòng Sub rồi ấn S.</p>';
     return;
   }
 
-  var segments = state.currentLesson.segments;
-  if (counter) counter.textContent = segments.length + " câu";
-  var saved = savedChunksSet();
-
   box.innerHTML = "";
-  segments.forEach(function (seg, idx) {
-    var row = document.createElement("div");
-    row.className = "stream-line" + (idx === state.currentIndex ? " active" : "");
-    row.id = "stream-line-" + idx;
-    row.setAttribute("data-index", idx);
+  chips.forEach(function (c) {
+    var chip = document.createElement("span");
+    chip.className = "chunk-chip";
+    chip.innerHTML =
+      '<span>' + escapeHtml(c.chunk) + '</span>' +
+      '<button class="chunk-chip-del" type="button" title="Xoá chunk này">✕</button>';
 
-    // Highlight các từ đã lưu
-    var words = seg.text.split(/\s+/).filter(Boolean);
-    var htmlText = words.map(function (w) {
-      var clean = w.replace(/[^\w'-]/g, "");
-      var isSaved = saved[clean.toLowerCase()];
-      return isSaved ? "<mark>" + escapeHtml(w) + "</mark>" : escapeHtml(w);
-    }).join(" ");
+    var del = chip.querySelector(".chunk-chip-del");
+    if (del) {
+      del.addEventListener("click", function (e) {
+        e.stopPropagation();
+        deleteCard(c.id);
+      });
+    }
 
-    row.innerHTML =
-      '<span class="stream-time">' + fmtNum(seg.start) + "</span>" +
-      '<div class="stream-text">' + htmlText + "</div>";
-
-    // Click vào câu -> tua video tới câu đó
-    row.addEventListener("click", function (e) {
-      // Nếu user đang bôi đen text thì không tua video
-      var sel = window.getSelection ? window.getSelection().toString() : "";
-      if (sel && sel.trim().length > 0) return;
-      window.Player.seekToSegment(idx);
-    });
-
-    box.appendChild(row);
+    box.appendChild(chip);
   });
-}
-
-function updateActiveStreamLine(idx) {
-  var box = $("transcriptStream");
-  if (!box) return;
-
-  // Gỡ bỏ class active cũ
-  box.querySelectorAll(".stream-line.active").forEach(function (el) {
-    el.classList.remove("active");
-  });
-
-  var target = document.getElementById("stream-line-" + idx);
-  if (target) {
-    target.classList.add("active");
-    // Tự động cuộn mượt mà vào giữa khung nhìn chữ chạy
-    target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
 }
 function savedChunksSet() {
   var set = {};
@@ -379,25 +412,31 @@ function addChunk(chunk, seg) {
     window.Store.setCards(state.cards);
     state.isAnswerRevealed = false;
     refreshSrsUI();
-    renderTranscriptStream(); // Cập nhật highlight vàng ngay trên màn hình chữ chạy
+    renderCollectedChips();
+    updateDualFocusDisplay(state.currentIndex);
     $("chunkHint").textContent = "Đã lưu \"" + chunk + "\" vào SRS (kèm đoạn nhạc/audio gốc)";
   });
 }
 
 function showTranslation(text) {
-  var trans = $("captionTrans");
+  var focusTrans = $("focusCaptionTrans");
+  var railTrans = $("railCurrentTrans");
   var cached = window.Translate.getCached(text);
+
+  function applyTrans(vi) {
+    if (focusTrans) { focusTrans.textContent = vi; focusTrans.classList.remove("hidden"); }
+    if (railTrans) { railTrans.textContent = vi; railTrans.classList.remove("hidden"); }
+  }
+
   if (cached) {
-    trans.textContent = cached;
-    trans.classList.remove("hidden");
+    applyTrans(cached);
     return;
   }
-  trans.textContent = "Đang dịch…";
-  trans.classList.remove("hidden");
+  applyTrans("Đang dịch…");
   window.Translate.translate(text).then(function (vi) {
-    trans.textContent = vi;
+    applyTrans(vi);
   }).catch(function () {
-    trans.textContent = "(Không dịch được — kiểm tra mạng)";
+    applyTrans("(Không dịch được — kiểm tra mạng)");
   });
 }
 
@@ -483,7 +522,8 @@ function deleteCard(cardId) {
   window.Store.setCards(state.cards);
   state.isAnswerRevealed = false;
   refreshSrsUI();
-  renderTranscriptStream(); // Gỡ bỏ highlight trên màn hình chữ chạy nếu chunk vừa bị xoá
+  renderCollectedChips();
+  updateDualFocusDisplay(state.currentIndex);
   $("chunkHint").textContent = "Đã xoá \"" + name + "\" khỏi SRS.";
 }
 
