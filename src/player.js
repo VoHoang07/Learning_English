@@ -9,9 +9,13 @@
   var Player = {
     yt: null,
     ready: false,
+    isPlaying: false,
+    playbackRate: 1.0,
+    currentTime: 0,       // Đồng hồ nội bộ chuẩn xác (hoạt động độc lập không bị chặn cross-origin)
+    lastClockTick: 0,
     segments: [],
     currentIndex: -1,
-    loop: false, // Mặc định không loop ở Scene 1 (chỉ loop ở Scene 3 Shadowing)
+    loop: false,
     lastCurrentTime: 0,
     onSegmentChange: null, // callback(index, segment)
     onLoop: null,          // callback(segment) khi lặp lại
@@ -126,7 +130,9 @@
   function loadLesson(youtubeId, segments) {
     Player.segments = segments || [];
     Player.currentIndex = -1;
-    Player.lastCurrentTime = 0;
+    Player.currentTime = Player.segments[0] ? Player.segments[0].start : 0;
+    Player.lastClockTick = performance.now();
+    Player.isPlaying = false;
     var iframe = document.getElementById("player");
     var origin = encodeURIComponent(global.location.origin || "https://vohoang07.github.io");
 
@@ -140,17 +146,19 @@
       try {
         Player.yt.loadVideoById({
           videoId: youtubeId,
-          startSeconds: Player.segments[0] ? Player.segments[0].start : 0
+          startSeconds: Player.currentTime
         });
       } catch (err) {}
     }
 
     stopTicker();
     startTicker();
+    handleTimeUpdate(Player.currentTime);
   }
 
   function startTicker() {
     if (Player._timer) return;
+    Player.lastClockTick = performance.now();
     Player._timer = setInterval(tick, 100);
   }
   function stopTicker() {
@@ -159,26 +167,38 @@
 
   function tick() {
     if (!Player.segments || !Player.segments.length) return;
-    pingIframe(); // Luôn ping iframe để đảm bảo stream thời gian liên tục
+    pingIframe();
 
-    var t = -1;
+    var now = performance.now();
+    var deltaSec = (now - Player.lastClockTick) / 1000;
+    Player.lastClockTick = now;
 
-    // Ưu tiên 1: getCurrentTime từ YT.Player API
+    var ytTime = -1;
+
+    // 1. Thử lấy thời gian từ YouTube API nếu có
     if (Player.yt && typeof Player.yt.getCurrentTime === "function") {
       try {
         var cur = Player.yt.getCurrentTime();
-        if (typeof cur === "number" && !isNaN(cur) && cur >= 0) t = cur;
+        if (typeof cur === "number" && !isNaN(cur) && cur >= 0) ytTime = cur;
       } catch (e) {}
     }
 
-    // Ưu tiên 2: PostMessage Bridge bắt được gần nhất
-    if (t < 0 && Player.lastCurrentTime >= 0) {
-      t = Player.lastCurrentTime;
+    // 2. Thử lấy từ postMessage bridge
+    if (ytTime < 0 && Player.lastCurrentTime > 0) {
+      ytTime = Player.lastCurrentTime;
     }
 
-    if (t >= 0) {
-      handleTimeUpdate(t);
+    // Nếu YouTube trả về thời gian thực và chênh lệch trên 1.5s -> hiệu chỉnh lại đồng hồ nội bộ
+    if (ytTime >= 0) {
+      if (Math.abs(Player.currentTime - ytTime) > 1.2) {
+        Player.currentTime = ytTime;
+      }
+    } else if (Player.isPlaying) {
+      // Khi YouTube không trả thời gian, đồng hồ nội bộ tự tăng chính xác theo thời gian thực
+      Player.currentTime += deltaSec * (Player.playbackRate || 1.0);
     }
+
+    handleTimeUpdate(Player.currentTime);
   }
 
   function handleTimeUpdate(t) {
@@ -230,24 +250,67 @@
   }
 
   function togglePlay() {
-    if (!Player.yt || !Player.ready) return;
-    if (Player.yt.getPlayerState() === 1) Player.yt.pauseVideo();
-    else Player.yt.playVideo();
+    Player.isPlaying = !Player.isPlaying;
+    Player.lastClockTick = performance.now();
+
+    var iframe = document.getElementById("player");
+    var func = Player.isPlaying ? "playVideo" : "pauseVideo";
+
+    // 1. Thử qua YT.Player API
+    if (Player.yt && typeof Player.yt[func] === "function") {
+      try { Player.yt[func](); } catch (e) {}
+    }
+
+    // 2. Gửi lệnh qua postMessage tới iframe
+    if (iframe && iframe.contentWindow) {
+      try {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: "" }), "*");
+      } catch (e) {}
+    }
+
+    // Cập nhật text nút phát
+    var playBtn = document.getElementById("playBtn");
+    if (playBtn) {
+      playBtn.innerHTML = Player.isPlaying
+        ? '⏸ Tạm dừng <kbd>Space</kbd>'
+        : '▶ Phát <kbd>Space</kbd>';
+    }
+  }
+
+  function seekToSegment(index) {
+    var seg = Player.segments[index];
+    if (!seg) return;
+
+    Player.currentTime = seg.start;
+    Player.currentIndex = index;
+    Player.lastClockTick = performance.now();
+
+    var iframe = document.getElementById("player");
+    // 1. Qua YT.Player API
+    if (Player.yt && typeof Player.yt.seekTo === "function") {
+      try { Player.yt.seekTo(seg.start, true); } catch (e) {}
+    }
+    // 2. Qua postMessage
+    if (iframe && iframe.contentWindow) {
+      try {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "seekTo", args: [seg.start, true] }), "*");
+      } catch (e) {}
+    }
+
+    handleTimeUpdate(seg.start);
   }
 
   function setRate(rate) {
-    if (Player.yt && Player.ready) Player.yt.setPlaybackRate(rate);
-  }
-
-  function setLoop(on) { Player.loop = !!on; }
-
-  function nextSegment() {
-    var n = Math.min(Player.segments.length - 1, Player.currentIndex + 1);
-    if (n >= 0) seekToSegment(n);
-  }
-  function prevSegment() {
-    var p = Math.max(0, Player.currentIndex - 1);
-    seekToSegment(p);
+    Player.playbackRate = rate || 1.0;
+    if (Player.yt && typeof Player.yt.setPlaybackRate === "function") {
+      try { Player.yt.setPlaybackRate(rate); } catch (e) {}
+    }
+    var iframe = document.getElementById("player");
+    if (iframe && iframe.contentWindow) {
+      try {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "setPlaybackRate", args: [rate] }), "*");
+      } catch (e) {}
+    }
   }
 
   var _snippetTimer = null;
