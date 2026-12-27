@@ -11,12 +11,12 @@
     ready: false,
     segments: [],
     currentIndex: -1,
-    loop: true,
+    loop: false, // Mặc định không loop ở Scene 1 (chỉ loop ở Scene 3 Shadowing)
+    lastCurrentTime: 0,
     onSegmentChange: null, // callback(index, segment)
     onLoop: null,          // callback(segment) khi lặp lại
     _timer: null,
     _apiPromise: null
-
   };
 
   function ensureApi() {
@@ -35,17 +35,27 @@
   }
 
   function createPlayer(containerId) {
+    // Luôn khởi động PostMessage Bridge để nhận thời gian phát kể cả khi API chưa ready
+    setupPostMessageBridge();
+
     return ensureApi().then(function (YT) {
       if (!YT) return null;
       return new Promise(function (resolve) {
         try {
           var iframe = document.getElementById(containerId);
-          // Gắn thẳng YT.Player vào thẻ iframe có sẵn
           Player.yt = new YT.Player(iframe || containerId, {
             events: {
               onReady: function () {
                 Player.ready = true;
+                startTicker();
                 resolve(Player.yt);
+              },
+              onStateChange: function (ev) {
+                // Khi video bắt đầu phát, chắc chắn ticker đang chạy
+                if (ev.data === 1) {
+                  Player.ready = true;
+                  startTicker();
+                }
               },
               onError: function (e) {
                 console.warn("[Player] YouTube error code:", e && e.data);
@@ -63,10 +73,33 @@
     });
   }
 
+  // Tầng dự phòng: Lắng nghe postMessage trực tiếp từ YouTube iframe
+  function setupPostMessageBridge() {
+    global.addEventListener("message", function (event) {
+      if (typeof event.data !== "string") return;
+      try {
+        var data = JSON.parse(event.data);
+        if (data.event === "infoDelivery" && data.info && typeof data.info.currentTime === "number") {
+          Player.lastCurrentTime = data.info.currentTime;
+          Player.ready = true;
+          handleTimeUpdate(data.info.currentTime);
+        }
+      } catch (e) {}
+    });
+  }
+
   function loadLesson(youtubeId, segments) {
     Player.segments = segments || [];
     Player.currentIndex = -1;
+    Player.lastCurrentTime = 0;
     var iframe = document.getElementById("player");
+    var origin = encodeURIComponent(global.location.origin || "https://vohoang07.github.io");
+
+    if (iframe) {
+      iframe.src = "https://www.youtube-nocookie.com/embed/" + youtubeId +
+        "?enablejsapi=1&origin=" + origin +
+        "&playsinline=1&rel=0&modestbranding=1&widget_referrer=" + origin;
+    }
 
     if (Player.yt && Player.ready && typeof Player.yt.loadVideoById === "function") {
       try {
@@ -74,15 +107,7 @@
           videoId: youtubeId,
           startSeconds: Player.segments[0] ? Player.segments[0].start : 0
         });
-      } catch (err) {
-        console.warn("[Player] loadVideoById error, falling back to iframe src:", err);
-        if (iframe) {
-          iframe.src = "https://www.youtube-nocookie.com/embed/" + youtubeId + "?enablejsapi=1&playsinline=1&rel=0&modestbranding=1";
-        }
-      }
-    } else if (iframe) {
-      // Khi YT.Player chưa ready, cập nhật thẳng src của iframe để không bao giờ bị đen
-      iframe.src = "https://www.youtube-nocookie.com/embed/" + youtubeId + "?enablejsapi=1&playsinline=1&rel=0&modestbranding=1";
+      } catch (err) {}
     }
 
     stopTicker();
@@ -91,38 +116,72 @@
 
   function startTicker() {
     if (Player._timer) return;
-    Player._timer = setInterval(tick, 120);
+    Player._timer = setInterval(tick, 100);
   }
   function stopTicker() {
     if (Player._timer) { clearInterval(Player._timer); Player._timer = null; }
   }
 
   function tick() {
-    if (!Player.yt || !Player.ready || !Player.segments.length) return;
-    var t = Player.yt.getCurrentTime();
-    if (typeof t !== "number" || isNaN(t)) return;
+    if (!Player.segments || !Player.segments.length) return;
+    var t = -1;
 
+    // Ưu tiên 1: getCurrentTime từ YT.Player API
+    if (Player.yt && typeof Player.yt.getCurrentTime === "function") {
+      try {
+        var cur = Player.yt.getCurrentTime();
+        if (typeof cur === "number" && !isNaN(cur)) t = cur;
+      } catch (e) {}
+    }
+
+    // Ưu tiên 2: PostMessage Bridge bắt được gần nhất
+    if (t < 0 && Player.lastCurrentTime > 0) {
+      t = Player.lastCurrentTime;
+    }
+
+    if (t >= 0) {
+      handleTimeUpdate(t);
+    }
+  }
+
+  function handleTimeUpdate(t) {
     var idx = findSegmentIndex(t);
     if (idx !== Player.currentIndex) {
       Player.currentIndex = idx;
-      if (idx >= 0 && Player.onSegmentChange) Player.onSegmentChange(idx, Player.segments[idx]);
+      if (idx >= 0 && Player.onSegmentChange) {
+        Player.onSegmentChange(idx, Player.segments[idx]);
+      }
     }
 
     if (Player.loop && idx >= 0) {
       var seg = Player.segments[idx];
       // Chạm mép cuối segment (trừ 0.05s) -> lặp lại đầu câu.
-      if (t >= seg.end - 0.05 && Player.yt.getPlayerState() === 1) {
-        Player.yt.seekTo(seg.start, true);
+      if (t >= seg.end - 0.05) {
+        if (Player.yt && typeof Player.yt.seekTo === "function") {
+          Player.yt.seekTo(seg.start, true);
+        }
         if (Player.onLoop) Player.onLoop(seg);
       }
     }
   }
 
+  // Thuật toán tìm segment thông minh: không bao giờ bị đứng ở khoảng lặng giữa 2 câu
   function findSegmentIndex(t) {
-    for (var i = 0; i < Player.segments.length; i++) {
-      if (t >= Player.segments[i].start && t < Player.segments[i].end) return i;
+    var segs = Player.segments;
+    if (!segs || !segs.length) return -1;
+    if (t < segs[0].start) return 0;
+    if (t >= segs[segs.length - 1].end) return segs.length - 1;
+
+    for (var i = 0; i < segs.length; i++) {
+      // Trường hợp rơi đúng vào khoảng câu
+      if (t >= segs[i].start && t < segs[i].end) return i;
+      // Trường hợp rơi vào khoảng lặng giữa câu i và câu i+1
+      if (i < segs.length - 1 && t >= segs[i].end && t < segs[i + 1].start) {
+        // Nếu gần câu i+1 hơn (cách dưới 0.3s) thì đón đầu câu i+1, ngược lại giữ câu i
+        return (segs[i + 1].start - t <= 0.3) ? (i + 1) : i;
+      }
     }
-    return -1;
+    return Player.currentIndex >= 0 ? Player.currentIndex : 0;
   }
 
   function seekToSegment(index) {
