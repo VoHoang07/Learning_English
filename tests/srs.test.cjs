@@ -14,9 +14,22 @@ const SRS = require("../src/srs.js");
 const t0 = 1_700_000_000_000;
 
 // Thẻ mới: đến hạn ngay, chưa mastered.
-let card = SRS.createCard("kick off", "bắt đầu", "Let's kick off the meeting", t0);
+let card = SRS.createCard("kick off", "bắt đầu", "Let's kick off the meeting", {
+  youtubeId: "vid123",
+  start: 12.5,
+  end: 15.0
+}, t0);
 assert.strictEqual(card.mastered, false);
+assert.strictEqual(card.youtubeId, "vid123");
+assert.strictEqual(card.start, 12.5);
+assert.strictEqual(card.end, 15.0);
 assert.ok(SRS.isDue(card, t0), "thẻ mới phải đến hạn ngay");
+
+// Kiểm tra hàm che từ cloze deletion
+const cloze1 = SRS.maskChunkInContext("Let's kick off the meeting now", "kick off");
+assert.strictEqual(cloze1, "Let's [ ... ] the meeting now");
+const cloze2 = SRS.maskChunkInContext("We're no strangers to love", "strangers to");
+assert.strictEqual(cloze2, "We're no [ ... ] love");
 
 // 1 lần trôi chảy: chưa mastered.
 card = SRS.applyGrade(card, 2, t0);

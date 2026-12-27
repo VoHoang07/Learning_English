@@ -16,6 +16,7 @@ var state = {
   cards: [],
   reviewQueue: [],
   currentCard: null,
+  isAnswerRevealed: false, // Quản lý lật thẻ flashcard 2 mặt
   recordingMeta: null, // {lessonId, segmentIndex, startedAt}
   phase: "listen", // listen | chunks | speak  (đổi theo thao tác chính)
   phaseStartedAt: Date.now(),
@@ -211,15 +212,23 @@ function addChunk(chunk, seg) {
     $("chunkHint").textContent = "Chunk \"" + chunk + "\" đã có trong SRS.";
     return;
   }
+  var meta = {
+    youtubeId: state.currentLesson ? state.currentLesson.youtubeId : null,
+    lessonTitle: state.currentLesson ? state.currentLesson.title : "",
+    topic: state.currentLesson ? state.currentLesson.topic : "",
+    start: seg ? seg.start : null,
+    end: seg ? seg.end : null
+  };
   // Dịch ngay (nền) để thẻ SRS có bản Việt; lỗi mạng thì để trống, dịch khi tới lượt ôn.
   window.Translate.translate(chunk).catch(function () { return ""; }).then(function (vi) {
-    var card = window.SRS.createCard(chunk, vi, seg ? seg.text : "", Date.now());
+    var card = window.SRS.createCard(chunk, vi, seg ? seg.text : "", meta, Date.now());
     state.cards.push(card);
     window.Store.setCards(state.cards);
     setPhase("chunks");
+    state.isAnswerRevealed = false;
     refreshSrsUI();
     renderCaption();
-    $("chunkHint").textContent = "Đã lưu \"" + chunk + "\" vào SRS";
+    $("chunkHint").textContent = "Đã lưu \"" + chunk + "\" vào SRS (kèm đoạn nhạc/audio gốc)";
   });
 }
 
@@ -252,16 +261,65 @@ function refreshSrsUI() {
 
   $("srsDue").textContent = due.length + " đến hạn";
 
-  var chunkEl = $("reviewChunk"), transEl = $("reviewTrans"), ctxEl = $("reviewContext");
-  if (!state.currentCard) {
-    chunkEl.textContent = state.cards.length ? "Tất cả đã mastered 🎉" : "Chưa có cụm nào. Bấm vào phụ đề để thêm chunk.";
-    transEl.textContent = "";
+  var card = state.currentCard;
+  var transEl = $("reviewTrans");
+  var clozeEl = $("reviewCloze");
+  var chunkEl = $("reviewChunk");
+  var ctxEl = $("reviewContext");
+  var revealBtn = $("revealBtn");
+  var answerBox = $("cardAnswer");
+  var badge = $("reviewStreakBadge");
+  var playAudioBtn = $("reviewPlayAudioBtn");
+
+  if (!card) {
+    transEl.textContent = state.cards.length ? "Tất cả đã mastered 🎉" : "Chưa có thẻ. Bấm vào phụ đề để thêm chunk.";
+    clozeEl.textContent = "";
+    clozeEl.classList.add("hidden");
+    chunkEl.textContent = "";
     ctxEl.textContent = "";
-  } else {
-    chunkEl.textContent = state.currentCard.chunk;
-    transEl.textContent = state.currentCard.translation || "";
-    ctxEl.textContent = state.currentCard.context ? "“" + state.currentCard.context + "”" : "";
+    revealBtn.classList.add("hidden");
+    answerBox.classList.add("hidden");
+    badge.textContent = "Chuỗi: 0/3";
+    badge.className = "streak-badge";
+    renderChunkList();
+    return;
   }
+
+  // Cập nhật thông tin tiến độ trôi chảy (AGENT.md mục 4: chỉ mastered khi 3 lần liên tiếp)
+  var streak = card.fluentStreak || 0;
+  badge.textContent = card.mastered ? "★ Mastered (3/3)" : "Chuỗi trôi chảy: " + streak + "/3";
+  badge.className = "streak-badge" + (card.mastered ? " mastered" : "");
+
+  // Mặt 1: Gợi ý nghĩa tiếng Việt + câu ngữ cảnh che từ (Cloze)
+  transEl.textContent = card.translation || "(Chưa có bản dịch — tự đoán từ ngữ cảnh)";
+  var clozeText = window.SRS.maskChunkInContext ? window.SRS.maskChunkInContext(card.context, card.chunk) : card.context;
+  if (clozeText) {
+    clozeEl.textContent = "“" + clozeText + "”";
+    clozeEl.classList.remove("hidden");
+  } else {
+    clozeEl.classList.add("hidden");
+  }
+
+  // Mặt 2: Chunk tiếng Anh + câu gốc đầy đủ
+  chunkEl.textContent = card.chunk;
+  ctxEl.textContent = card.context ? "“" + card.context + "”" : "";
+
+  // Nút nghe lại câu gốc (nếu có metadata timing)
+  if (card.youtubeId && typeof card.start === "number") {
+    playAudioBtn.classList.remove("hidden");
+  } else {
+    playAudioBtn.classList.add("hidden");
+  }
+
+  // Trạng thái lật thẻ
+  if (state.isAnswerRevealed) {
+    answerBox.classList.remove("hidden");
+    revealBtn.classList.add("hidden");
+  } else {
+    answerBox.classList.add("hidden");
+    revealBtn.classList.remove("hidden");
+  }
+
   renderChunkList();
 }
 
@@ -283,7 +341,7 @@ function renderChunkList() {
     div.innerHTML =
       '<span><span class="chunk-en">' + escapeHtml(c.chunk) + "</span><br/>" +
       '<span class="chunk-vi">' + escapeHtml(c.translation || "") + "</span></span>" +
-      '<span class="chunk-state ' + cls + '">' + stateTxt + "</span>";
+      '<span class="chunk-state ' + cls + '">' + stateTxt + " (" + (c.fluentStreak || 0) + "/3)</span>";
     list.appendChild(div);
   });
 }
@@ -295,6 +353,7 @@ function gradeCurrent(grade) {
   state.cards[idx] = window.SRS.applyGrade(state.cards[idx], grade, Date.now());
   window.Store.setCards(state.cards);
   setPhase("speak");
+  state.isAnswerRevealed = false; // reset lật thẻ cho card kế tiếp
   refreshSrsUI();
 }
 
@@ -446,6 +505,21 @@ function bindControls() {
     state.subtitleLevel = 2;
     setPhase("chunks");
     renderCaption();
+  });
+
+  // Nút lật thẻ flashcard SRS
+  $("revealBtn").addEventListener("click", function () {
+    state.isAnswerRevealed = true;
+    refreshSrsUI();
+  });
+
+  // Nút nghe lại câu gốc / đoạn nhạc trong thẻ SRS
+  $("reviewPlayAudioBtn").addEventListener("click", function () {
+    if (!state.currentCard) return;
+    var c = state.currentCard;
+    if (c.youtubeId && typeof c.start === "number") {
+      window.Player.playSnippet(c.youtubeId, c.start, c.end);
+    }
   });
 
   document.querySelectorAll(".grade").forEach(function (b) {

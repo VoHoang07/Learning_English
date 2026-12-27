@@ -51,6 +51,7 @@
           <option value="SWE">SWE</option>
           <option value="Mock Interview">Mock Interview</option>
           <option value="E-commerce">E-commerce</option>
+          <option value="Music">Music (Bài hát)</option>
         </select>
       </div>
       <div id="lessonList" class="lesson-list"></div>
@@ -106,20 +107,42 @@
 
     <aside class="panel srs-panel">
       <div class="panel-head">
-        <h2>SRS — Ôn cụm từ</h2>
+        <h2>SRS — Thẻ ôn phản xạ</h2>
         <span id="srsDue" class="badge">0 đến hạn</span>
       </div>
+
+      <!-- Flashcard 2 mặt: Mặt 1 (Prompt tiếng Việt + Cloze) -> Mặt 2 (Chunk tiếng Anh + Audio) -->
       <div id="reviewCard" class="review-card">
-        <p class="review-chunk" id="reviewChunk">Chưa có cụm nào. Bấm vào phụ đề để thêm chunk.</p>
-        <p class="review-trans" id="reviewTrans"></p>
-        <p class="review-context" id="reviewContext"></p>
-        <div class="grade-row">
-          <button class="btn grade g0" type="button" data-grade="0">Quên / Dịch thầm</button>
-          <button class="btn grade g1" type="button" data-grade="1">Hơi khựng</button>
-          <button class="btn grade g2" type="button" data-grade="2">Nói trôi chảy ✓</button>
+        <div class="card-prompt">
+          <div class="card-tag-row">
+            <span class="card-side-label">MẶT 1 · GỢI Ý NGHĨA</span>
+            <span id="reviewStreakBadge" class="streak-badge">Chuỗi trôi chảy: 0/3</span>
+          </div>
+          <p class="review-trans" id="reviewTrans">Chưa có thẻ. Bấm vào cụm từ trong phụ đề để thêm.</p>
+          <p class="review-cloze" id="reviewCloze"></p>
+          <button id="revealBtn" class="btn primary small card-reveal-btn" type="button">👁 Hiện đáp án &amp; Âm thanh</button>
         </div>
-        <p class="hint">Mastered = 3 lần "Nói trôi chảy" liên tiếp. Chống ảo giác "đã xem = đã thuộc".</p>
+
+        <div id="cardAnswer" class="card-answer hidden">
+          <div class="card-divider"></div>
+          <div class="card-tag-row">
+            <span class="card-side-label answer-label">MẶT 2 · ĐÁP ÁN &amp; AUDIO</span>
+            <button id="reviewPlayAudioBtn" class="btn small audio-btn" type="button" title="Nghe lại câu gốc">🔊 Nghe câu mẫu</button>
+          </div>
+          <p class="review-chunk" id="reviewChunk"></p>
+          <p class="review-context" id="reviewContext"></p>
+
+          <p class="grade-label">Tự đánh giá phản xạ thành tiếng:</p>
+          <div class="grade-row">
+            <button class="btn grade g0" type="button" data-grade="0">0 · Quên / Dịch thầm</button>
+            <button class="btn grade g1" type="button" data-grade="1">1 · Hơi khựng</button>
+            <button class="btn grade g2" type="button" data-grade="2">2 · Trôi chảy ✓</button>
+          </div>
+        </div>
+
+        <p class="hint card-rule">Mastered = 3 lần "Trôi chảy" liên tiếp. Ép nói ra miệng, không nhìn chữ đoán.</p>
       </div>
+
       <h3 class="subhead">Chunk đã lưu</h3>
       <div id="chunkList" class="chunk-list"></div>
     </aside>

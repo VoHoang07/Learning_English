@@ -42,6 +42,8 @@ Chi tiết bắt buộc nằm ở `AGENT.md` (đọc đầu mỗi lượt). Lỗ
 | 2026-07-14 | Stack v1: HTML/CSS/JS thuần (không framework) + YouTube IFrame API + MyMemory API | Nhẹ, chạy local/Pages không cần build; đủ 5 module |
 | 2026-07-14 | Dữ liệu cá nhân (SRS/tiến độ/ghi âm) chỉ ở trình duyệt (`localStorage` + `IndexedDB`) | Riêng tư, không đồng bộ GitHub |
 | 2026-07-14 | Pipeline ingest chạy máy phụ bằng `yt-dlp` + `youtube-transcript-api`; Actions chỉ validate | YouTube chặn IP server của GitHub Actions |
+| 2026-07-14 | Thẻ ôn SRS nâng cấp thành flashcard 2 mặt (Mặt 1: Nghĩa Việt + Cloze che từ; Mặt 2: Chunk + Nút nghe lại audio gốc) | Ép retrieval tự bật ra tiếng Anh từ nghĩa, có neo âm thanh câu hát/nói gốc |
+| 2026-07-14 | Bổ sung chủ đề `Music` vào pipeline ingest và bộ lọc | Cho phép dùng bài hát làm nguồn luyện chunk tự nhiên |
 
 ## 5. Cấu trúc hiện tại & tiến độ v1
 

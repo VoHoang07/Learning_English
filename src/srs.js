@@ -18,14 +18,26 @@ var MIN_EF = 1.3;
 var MASTER_FLUENT_STREAK = 3;
 var DAY_MS = 24 * 60 * 60 * 1000;
 
-function createCard(chunk, translation, context, now) {
+function createCard(chunk, translation, context, meta, now) {
+  // Hỗ trợ chữ ký cũ: createCard(chunk, translation, context, now) khi meta là timestamp số
+  if (typeof meta === "number") {
+    now = meta;
+    meta = null;
+  }
   now = now || Date.now();
+  meta = meta || {};
   return {
-    id: chunk.toLowerCase().trim() + "@" + now, // duy nhất theo thời điểm tạo
+    id: chunk.toLowerCase().trim() + "@" + now,
     chunk: chunk,
     translation: translation || "",
     context: context || "",
-    repetitions: 0,      // số lần ôn (để duyệt ngay)
+    // Metadata liên kết bài học / đoạn video để nghe lại làm neo trí nhớ
+    youtubeId: meta.youtubeId || null,
+    lessonTitle: meta.lessonTitle || "",
+    topic: meta.topic || "",
+    start: typeof meta.start === "number" ? meta.start : null,
+    end: typeof meta.end === "number" ? meta.end : null,
+    repetitions: 0,
     intervalDays: 0,
     easeFactor: 2.5,
     fluentStreak: 0,     // số lần "Nói trôi chảy" liên tiếp
@@ -35,6 +47,24 @@ function createCard(chunk, translation, context, now) {
     createdAt: now,
     updatedAt: now
   };
+}
+
+function escapeRegex(s) {
+  return String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function maskChunkInContext(context, chunk) {
+  if (!context || !chunk) return context || "";
+  var re = new RegExp("\\b" + escapeRegex(chunk.trim()) + "\\b", "i");
+  if (re.test(context)) {
+    return context.replace(re, "[ ... ]");
+  }
+  // Nếu không khớp ranh giới từ nguyên khối thì thay thế chuỗi con thường
+  var reLoose = new RegExp(escapeRegex(chunk.trim()), "i");
+  if (reLoose.test(context)) {
+    return context.replace(reLoose, "[ ... ]");
+  }
+  return context;
 }
 
 function applyGrade(card, grade, now) {
@@ -103,6 +133,7 @@ function dueCards(cards, now) {
     applyGrade: applyGrade,
     isDue: isDue,
     dueCards: dueCards,
+    maskChunkInContext: maskChunkInContext,
     GRADE_QUALITY: GRADE_QUALITY,
     MASTER_FLUENT_STREAK: MASTER_FLUENT_STREAK,
     MIN_EF: MIN_EF

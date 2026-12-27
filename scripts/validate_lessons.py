@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-VALID_TOPICS = {"SWE", "Mock Interview", "E-commerce"}
+VALID_TOPICS = {"SWE", "Mock Interview", "E-commerce", "Music"}
 
 
 def validate_data(data):

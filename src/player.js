@@ -132,6 +132,37 @@
     seekToSegment(p);
   }
 
+  var _snippetTimer = null;
+  function playSnippet(youtubeId, start, end) {
+    if (!Player.yt || !Player.ready) return;
+    if (_snippetTimer) { clearTimeout(_snippetTimer); _snippetTimer = null; }
+
+    var s = Math.max(0, (typeof start === "number" ? start : 0));
+    var e = (typeof end === "number" && end > s) ? end : s + 4;
+    var durationMs = Math.max(800, (e - s) * 1000);
+
+    // Kiểm tra video hiện tại trên player
+    var curUrl = (Player.yt.getVideoUrl && Player.yt.getVideoUrl()) || "";
+    var matchesCurrent = youtubeId && curUrl.indexOf(youtubeId) !== -1;
+
+    if (matchesCurrent) {
+      Player.yt.seekTo(s, true);
+      Player.yt.playVideo();
+    } else if (youtubeId) {
+      Player.yt.loadVideoById({ videoId: youtubeId, startSeconds: s });
+      Player.yt.playVideo();
+    } else {
+      Player.yt.seekTo(s, true);
+      Player.yt.playVideo();
+    }
+
+    _snippetTimer = setTimeout(function () {
+      if (Player.yt && Player.ready && Player.yt.getPlayerState() === 1) {
+        Player.yt.pauseVideo();
+      }
+    }, durationMs + 200);
+  }
+
   global.Player = Object.assign(Player, {
     createPlayer: createPlayer,
     loadLesson: loadLesson,
@@ -141,6 +172,7 @@
     setLoop: setLoop,
     nextSegment: nextSegment,
     prevSegment: prevSegment,
-    findSegmentIndex: findSegmentIndex
+    findSegmentIndex: findSegmentIndex,
+    playSnippet: playSnippet
   });
 })(window);
