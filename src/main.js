@@ -358,6 +358,23 @@ function refreshSrsUI() {
   renderChunkList();
 }
 
+function deleteCard(cardId) {
+  if (!cardId) return;
+  var card = state.cards.find(function (c) { return c.id === cardId; });
+  var name = card ? card.chunk : "chunk";
+  state.cards = state.cards.filter(function (c) { return c.id !== cardId; });
+  window.Store.setCards(state.cards);
+  state.isAnswerRevealed = false;
+  refreshSrsUI();
+  renderCaption(true); // Gỡ bỏ highlight trên phụ đề nếu chunk vừa bị xoá
+  $("chunkHint").textContent = "Đã xoá \"" + name + "\" khỏi SRS.";
+}
+
+function deleteCurrentCard() {
+  if (!state.currentCard) return;
+  deleteCard(state.currentCard.id);
+}
+
 function renderChunkList() {
   var list = $("chunkList");
   if (!state.cards.length) {
@@ -374,9 +391,23 @@ function renderChunkList() {
     else if (c.dueAt <= now) { stateTxt = "Đến hạn"; cls = "due"; }
     else { stateTxt = "Còn " + Math.max(1, Math.round((c.dueAt - now) / 3600000)) + "h"; cls = "waiting"; }
     div.innerHTML =
-      '<span><span class="chunk-en">' + escapeHtml(c.chunk) + "</span><br/>" +
-      '<span class="chunk-vi">' + escapeHtml(c.translation || "") + "</span></span>" +
-      '<span class="chunk-state ' + cls + '">' + stateTxt + " (" + (c.fluentStreak || 0) + "/3)</span>";
+      '<div class="chunk-item-info">' +
+        '<span class="chunk-en">' + escapeHtml(c.chunk) + "</span><br/>" +
+        '<span class="chunk-vi">' + escapeHtml(c.translation || "") + "</span>" +
+      "</div>" +
+      '<div class="chunk-item-right">' +
+        '<span class="chunk-state ' + cls + '">' + stateTxt + " (" + (c.fluentStreak || 0) + "/3)</span>" +
+        '<button class="btn-del-chunk" type="button" data-id="' + escapeHtml(c.id) + '" title="Xoá chunk này">🗑</button>' +
+      "</div>";
+
+    var delBtn = div.querySelector(".btn-del-chunk");
+    if (delBtn) {
+      delBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        deleteCard(c.id);
+      });
+    }
+
     list.appendChild(div);
   });
 }
@@ -557,6 +588,14 @@ function bindControls() {
     refreshSrsUI();
   });
 
+  // Nút xoá thẻ SRS hiện tại
+  var delCardBtn = $("deleteCardBtn");
+  if (delCardBtn) {
+    delCardBtn.addEventListener("click", function () {
+      deleteCurrentCard();
+    });
+  }
+
   // Nút nghe lại câu gốc / đoạn nhạc trong thẻ SRS
   $("reviewPlayAudioBtn").addEventListener("click", function () {
     if (!state.currentCard) return;
@@ -596,6 +635,12 @@ function bindControls() {
     if (e.code === "Space") {
       e.preventDefault();
       window.Player.togglePlay();
+    } else if (e.code === "Delete" || e.code === "Backspace") {
+      // Phím Delete hoặc Backspace để xoá thẻ SRS đang xem
+      if (state.currentCard) {
+        e.preventDefault();
+        deleteCurrentCard();
+      }
     } else if (e.code === "KeyS" || e.key === "s" || e.key === "S") {
       // Phím tắt bôi đen + ấn S để lưu chunk vào SRS (hỗ trợ cả bộ gõ Telex macOS)
       e.preventDefault();
