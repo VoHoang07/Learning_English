@@ -73,18 +73,38 @@
     });
   }
 
+  var CACHE_KEY = "eih.cachedLessons.v1";
+
   // Thử lần lượt các nguồn cho tới khi có một nguồn hợp lệ.
   function syncLessons() {
     var urls = candidateUrls();
     var chain = Promise.reject(new Error("chưa thử"));
+
     urls.forEach(function (u) {
       chain = chain.catch(function () {
         return fetchJson(u).then(validateLessons).then(function (d) {
+          try {
+            global.localStorage.setItem(CACHE_KEY, JSON.stringify(d));
+          } catch (e) {}
           return { data: d, source: u };
         });
       });
     });
-    return chain;
+
+    // Fallback: nếu mạng lỗi/chậm thì đọc từ cache local
+    return chain.catch(function (err) {
+      try {
+        var raw = global.localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          var cached = JSON.parse(raw);
+          if (cached && Array.isArray(cached.lessons) && cached.lessons.length) {
+            console.warn("[Sync] Sử dụng cache offline của lessons:", cached.lessons.length);
+            return { data: cached, source: "localStorage-cache" };
+          }
+        }
+      } catch (e) {}
+      throw err;
+    });
   }
 
   global.Sync = {

@@ -70,14 +70,18 @@ document.addEventListener("DOMContentLoaded", function () {
   renderStreak();
   renderProgress();
   refreshSrsUI();
-  initPlayerThenSync();
+
+  // 1. Đồng bộ và render bài học + transcript NGAY LẬP TỨC (không chờ YouTube API)
+  syncNow(false);
+
+  // 2. Khởi tạo player song song
+  initPlayer();
 });
 
-function initPlayerThenSync() {
+function initPlayer() {
   window.Player.createPlayer("player").then(function (yt) {
     if (!yt) {
       $("playerFallback").classList.remove("hidden");
-      $("player").classList.add("hidden");
     }
     window.Player.onSegmentChange = function (idx, seg) {
       state.currentIndex = idx;
@@ -85,26 +89,34 @@ function initPlayerThenSync() {
       updateActiveStreamLine(idx);
     };
     window.Player.onLoop = function () { /* lặp lại câu */ };
-    syncNow(true);
+
+    // Nếu lúc này đã có lesson thì nạp vào player
+    if (state.currentLesson) {
+      window.Player.loadLesson(state.currentLesson.youtubeId, state.currentLesson.segments);
+    }
   });
 }
 
 function syncNow(silent) {
   var status = $("syncStatus");
-  status.textContent = "Đang sync…";
+  if (status) status.textContent = "Đang sync…";
   return window.Sync.syncLessons()
     .then(function (res) {
       state.lessons = res.data.lessons || [];
       renderLessonPicker();
-      status.textContent = "Đã sync " + state.lessons.length + " bài · " + new Date().toLocaleTimeString("vi-VN");
+      if (status) {
+        status.textContent = "Đã sync " + state.lessons.length + " bài · " + new Date().toLocaleTimeString("vi-VN");
+      }
       if (!state.currentLesson && state.lessons.length) {
         selectLesson(state.lessons[0].id);
+      } else if (state.currentLesson) {
+        renderTranscriptStream();
       }
       return res;
     })
     .catch(function (err) {
-      status.textContent = "Sync lỗi: " + err.message;
-      if (!silent) console.error(err);
+      if (status) status.textContent = "Sync lỗi: " + err.message;
+      console.error("[Sync error]", err);
     });
 }
 
