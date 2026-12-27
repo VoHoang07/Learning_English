@@ -11,17 +11,20 @@
     ready: false,
     isPlaying: false,
     playbackRate: 1.0,
-    currentTime: 0,       // Đồng hồ nội bộ chuẩn xác (hoạt động độc lập không bị chặn cross-origin)
+    currentTime: 0,
     lastClockTick: 0,
     segments: [],
     currentIndex: -1,
     loop: false,
     lastCurrentTime: 0,
-    onSegmentChange: null, // callback(index, segment)
-    onLoop: null,          // callback(segment) khi lặp lại
+    onSegmentChange: null,
+    onLoop: null,
     _timer: null,
     _apiPromise: null
   };
+
+  // Gán ngay lập tức vào global để không bao giờ bị undefined
+  global.Player = Player;
 
   function ensureApi() {
     if (global.YT && global.YT.Player) {

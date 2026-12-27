@@ -183,7 +183,7 @@ function selectLesson(id) {
   renderCollectedChips();
   updateDualFocusDisplay(0);
 
-  if (window.Player.ready) {
+  if (window.Player && typeof window.Player.loadLesson === "function") {
     window.Player.loadLesson(lesson.youtubeId, lesson.segments);
   } else {
     if (lesson.segments[0]) {
@@ -691,8 +691,10 @@ function showSceneUI(sceneNum) {
     b1.textContent = "✓"; b1.className = "pill-badge done";
     b2.textContent = "Đang học"; b2.className = "pill-badge";
     b3.textContent = "🔒"; b3.className = "pill-badge locked";
-    // Tạm dừng player của Scene 1
-    if (window.Player.ready && window.Player.yt) window.Player.yt.pauseVideo();
+    // Tạm dừng player của Scene 1 an toàn
+    if (window.Player && window.Player.yt && typeof window.Player.yt.pauseVideo === "function") {
+      try { window.Player.yt.pauseVideo(); } catch (e) {}
+    }
     state.isAnswerRevealed = false;
     refreshSrsUI();
   } else if (sceneNum === 3) {
