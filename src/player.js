@@ -20,6 +20,9 @@
   };
 
   function ensureApi() {
+    if (global.YT && global.YT.Player) {
+      return Promise.resolve(global.YT);
+    }
     if (Player._apiPromise) return Player._apiPromise;
     Player._apiPromise = new Promise(function (resolve) {
       if (global.YT && global.YT.Player) return resolve(global.YT);
@@ -28,8 +31,18 @@
         if (prev) prev();
         resolve(global.YT);
       };
-      // Phòng khi script iframe_api lỗi/không tải được: sau 6s coi như không có API.
-      setTimeout(function () { resolve(global.YT || null); }, 6000);
+      // Poll nhẹ mỗi 100ms kiểm tra YT (tối đa 3s)
+      var count = 0;
+      var poll = setInterval(function () {
+        count++;
+        if (global.YT && global.YT.Player) {
+          clearInterval(poll);
+          resolve(global.YT);
+        } else if (count >= 30) {
+          clearInterval(poll);
+          resolve(null);
+        }
+      }, 100);
     });
     return Player._apiPromise;
   }
@@ -75,17 +88,36 @@
 
   // Tầng dự phòng: Lắng nghe postMessage trực tiếp từ YouTube iframe
   function setupPostMessageBridge() {
+    if (Player._bridgeActive) return;
+    Player._bridgeActive = true;
+
     global.addEventListener("message", function (event) {
       if (typeof event.data !== "string") return;
       try {
         var data = JSON.parse(event.data);
-        if (data.event === "infoDelivery" && data.info && typeof data.info.currentTime === "number") {
-          Player.lastCurrentTime = data.info.currentTime;
+        // YouTube gửi infoDelivery chứa currentTime hoặc playerState
+        if (data.event === "infoDelivery" && data.info) {
           Player.ready = true;
-          handleTimeUpdate(data.info.currentTime);
+          if (typeof data.info.currentTime === "number") {
+            Player.lastCurrentTime = data.info.currentTime;
+            handleTimeUpdate(data.info.currentTime);
+          }
+          if (typeof data.info.playerState === "number") {
+            Player.lastPlayerState = data.info.playerState;
+          }
         }
       } catch (e) {}
     });
+  }
+
+  function pingIframe() {
+    var iframe = document.getElementById("player");
+    if (!iframe || !iframe.contentWindow) return;
+    try {
+      // Kích hoạt YouTube gửi lại infoDelivery
+      iframe.contentWindow.postMessage(JSON.stringify({ event: "listening" }), "*");
+      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "getCurrentTime", args: "" }), "*");
+    } catch (e) {}
   }
 
   function loadLesson(youtubeId, segments) {
@@ -124,18 +156,20 @@
 
   function tick() {
     if (!Player.segments || !Player.segments.length) return;
+    pingIframe(); // Luôn ping iframe để đảm bảo stream thời gian liên tục
+
     var t = -1;
 
     // Ưu tiên 1: getCurrentTime từ YT.Player API
     if (Player.yt && typeof Player.yt.getCurrentTime === "function") {
       try {
         var cur = Player.yt.getCurrentTime();
-        if (typeof cur === "number" && !isNaN(cur)) t = cur;
+        if (typeof cur === "number" && !isNaN(cur) && cur >= 0) t = cur;
       } catch (e) {}
     }
 
     // Ưu tiên 2: PostMessage Bridge bắt được gần nhất
-    if (t < 0 && Player.lastCurrentTime > 0) {
+    if (t < 0 && Player.lastCurrentTime >= 0) {
       t = Player.lastCurrentTime;
     }
 

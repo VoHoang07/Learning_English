@@ -795,36 +795,71 @@ function renderStreak() {
 }
 
 /* ---------------- Controls & phím tắt ---------------- */
-function bindControls() {
-  $("startSessionBtn").addEventListener("click", startSession);
-  var closeFinish = $("closeFinishBtn");
-  if (closeFinish) {
-    closeFinish.addEventListener("click", function () {
-      $("sceneFinish").classList.add("hidden");
-      showSceneUI(1);
-      $("idleBanner").classList.remove("hidden");
-    });
+function safeOn(target, event, handler) {
+  var el = typeof target === "string" ? document.getElementById(target) : target;
+  if (el && typeof el.addEventListener === "function") {
+    el.addEventListener(event, handler);
   }
+}
 
-  $("syncBtn").addEventListener("click", function () { syncNow(false); });
-  $("topicFilter").addEventListener("change", function () {
+function bindControls() {
+  // Gắn phím tắt toàn cục trước tiên — đảm bảo phím tắt hoạt động 100% không bao giờ bị chặn
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    if (e.code === "Space") {
+      e.preventDefault();
+      window.Player.togglePlay();
+    } else if (e.code === "Delete" || e.code === "Backspace") {
+      if (state.currentCard) {
+        e.preventDefault();
+        deleteCurrentCard();
+      }
+    } else if (e.code === "KeyS" || e.key === "s" || e.key === "S") {
+      e.preventDefault();
+      saveSelectedTextAsChunk();
+    } else if (e.code === "KeyR" || e.key === "r" || e.key === "R") {
+      var t = $("loopToggle");
+      if (t) {
+        t.checked = !t.checked;
+        window.Player.setLoop(t.checked);
+      }
+    } else if (e.key === "ArrowRight") {
+      window.Player.nextSegment();
+    } else if (e.key === "ArrowLeft") {
+      window.Player.prevSegment();
+    } else if (e.code === "KeyV" || e.key === "v" || e.key === "V") {
+      setCurtainState(!state.isCurtainOpen);
+    }
+  });
+
+  safeOn("startSessionBtn", "click", startSession);
+  safeOn("closeFinishBtn", "click", function () {
+    var sf = $("sceneFinish");
+    if (sf) sf.classList.add("hidden");
+    showSceneUI(1);
+    var ib = $("idleBanner");
+    if (ib) ib.classList.remove("hidden");
+  });
+
+  safeOn("syncBtn", "click", function () { syncNow(false); });
+  safeOn("topicFilter", "change", function () {
     renderLessonPicker();
-    var first = $("lessonSelectDropdown").value;
+    var first = $("lessonSelectDropdown") ? $("lessonSelectDropdown").value : "";
     if (first) selectLesson(first);
   });
 
-  var dropdown = $("lessonSelectDropdown");
-  if (dropdown) {
-    dropdown.addEventListener("change", function () {
-      if (dropdown.value) selectLesson(dropdown.value);
-    });
-  }
+  safeOn("lessonSelectDropdown", "change", function () {
+    var dd = $("lessonSelectDropdown");
+    if (dd && dd.value) selectLesson(dd.value);
+  });
 
-  $("playBtn").addEventListener("click", function () {
+  safeOn("playBtn", "click", function () {
     window.Player.togglePlay();
   });
-  $("prevBtn").addEventListener("click", function () { window.Player.prevSegment(); });
-  $("nextBtn").addEventListener("click", function () { window.Player.nextSegment(); });
+  safeOn("prevBtn", "click", function () { window.Player.prevSegment(); });
+  safeOn("nextBtn", "click", function () { window.Player.nextSegment(); });
 
   document.querySelectorAll(".rate").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -834,34 +869,21 @@ function bindControls() {
     });
   });
 
-  $("loopToggle").addEventListener("change", function (e) {
+  safeOn("loopToggle", "change", function (e) {
     window.Player.setLoop(e.target.checked);
   });
 
-  // Nút mở/đóng rèm che Lần 1 và Lần 2
-  var unlockBtn = $("unlockCurtainBtn");
-  if (unlockBtn) {
-    unlockBtn.addEventListener("click", function () {
-      setCurtainState(true);
-    });
-  }
-  var toggleCurtain = $("toggleCurtainBtn");
-  if (toggleCurtain) {
-    toggleCurtain.addEventListener("click", function () {
-      setCurtainState(!state.isCurtainOpen);
-    });
-  }
+  // Mở / đóng rèm che
+  safeOn("unlockCurtainBtn", "click", function () { setCurtainState(true); });
+  safeOn("toggleCurtainBtn", "click", function () { setCurtainState(!state.isCurtainOpen); });
 
-  $("showEnBtn").addEventListener("click", function () {
-    setCurtainState(!state.isCurtainOpen);
-  });
-  $("showViBtn").addEventListener("click", function () {
+  safeOn("showViBtn", "click", function () {
     if (!state.currentSegment) return;
     showTranslation(state.currentSegment.text);
   });
 
   // Nút bấm trực tiếp lưu cụm đang bôi đen
-  $("saveSelectionBtn").addEventListener("click", function () {
+  safeOn("saveSelectionBtn", "click", function () {
     saveSelectedTextAsChunk();
   });
 
@@ -869,22 +891,17 @@ function bindControls() {
   document.addEventListener("mouseup", updateLastSelection);
   document.addEventListener("selectionchange", updateLastSelection);
 
-  // Nút lật thẻ flashcard SRS
-  $("revealBtn").addEventListener("click", function () {
+  // Thẻ flashcard SRS
+  safeOn("revealBtn", "click", function () {
     state.isAnswerRevealed = true;
     refreshSrsUI();
   });
 
-  // Nút xoá thẻ SRS hiện tại
-  var delCardBtn = $("deleteCardBtn");
-  if (delCardBtn) {
-    delCardBtn.addEventListener("click", function () {
-      deleteCurrentCard();
-    });
-  }
+  safeOn("deleteCardBtn", "click", function () {
+    deleteCurrentCard();
+  });
 
-  // Nút nghe lại câu gốc / đoạn nhạc trong thẻ SRS
-  $("reviewPlayAudioBtn").addEventListener("click", function () {
+  safeOn("reviewPlayAudioBtn", "click", function () {
     if (!state.currentCard) return;
     var c = state.currentCard;
     if (c.youtubeId && typeof c.start === "number") {
@@ -898,53 +915,36 @@ function bindControls() {
     });
   });
 
-  $("recBtn").addEventListener("click", toggleRecording);
-  $("recPlayBtn").addEventListener("click", function () { $("recAudio").play(); });
-  $("recClearBtn").addEventListener("click", function () {
-    $("recAudio").pause();
-    $("recAudio").classList.add("hidden");
-    $("recPlayBtn").disabled = true;
-    $("recClearBtn").disabled = true;
-    $("recStatus").textContent = "Đã xoá bản thu đang phát (bản lưu trong IndexedDB vẫn còn — xoá triệt để ở bản sau).";
-    var c = $("waveform").getContext("2d");
-    c.fillStyle = "#0f172a"; c.fillRect(0, 0, $("waveform").width, $("waveform").height);
+  safeOn("recBtn", "click", toggleRecording);
+  safeOn("recPlayBtn", "click", function () {
+    var a = $("recAudio");
+    if (a) a.play();
   });
-
-  window.Recorder.onTick = function (ms) { $("recTimer").textContent = fmtMs(ms); };
-  window.Recorder.onStop = onRecordingStopped;
-  window.Recorder.onError = function (err) {
-    $("recStatus").textContent = "Lỗi ghi âm: " + err.message;
-  };
-
-  document.addEventListener("keydown", function (e) {
-    var tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (e.code === "Space") {
-      e.preventDefault();
-      window.Player.togglePlay();
-    } else if (e.code === "Delete" || e.code === "Backspace") {
-      // Phím Delete hoặc Backspace để xoá thẻ SRS đang xem
-      if (state.currentCard) {
-        e.preventDefault();
-        deleteCurrentCard();
-      }
-    } else if (e.code === "KeyS" || e.key === "s" || e.key === "S") {
-      // Phím tắt bôi đen + ấn S để lưu chunk vào SRS (hỗ trợ cả bộ gõ Telex macOS)
-      e.preventDefault();
-      saveSelectedTextAsChunk();
-    } else if (e.code === "KeyR" || e.key === "r" || e.key === "R") {
-      var t = $("loopToggle");
-      t.checked = !t.checked;
-      window.Player.setLoop(t.checked);
-    } else if (e.key === "ArrowRight") {
-      window.Player.nextSegment();
-    } else if (e.key === "ArrowLeft") {
-      window.Player.prevSegment();
-    } else if (e.code === "KeyV" || e.key === "v" || e.key === "V") {
-      // Bật / tắt rèm che lời thoại (Lần 1 vs Lần 2)
-      setCurtainState(!state.isCurtainOpen);
+  safeOn("recClearBtn", "click", function () {
+    var a = $("recAudio");
+    if (a) {
+      a.pause();
+      a.classList.add("hidden");
+    }
+    var pb = $("recPlayBtn"); if (pb) pb.disabled = true;
+    var cb = $("recClearBtn"); if (cb) cb.disabled = true;
+    var st = $("recStatus"); if (st) st.textContent = "Đã xoá bản thu đang phát.";
+    var w = $("waveform");
+    if (w) {
+      var c = w.getContext("2d");
+      c.fillStyle = "#0f172a"; c.fillRect(0, 0, w.width, w.height);
     }
   });
+
+  window.Recorder.onTick = function (ms) {
+    var rt = $("recTimer");
+    if (rt) rt.textContent = fmtMs(ms);
+  };
+  window.Recorder.onStop = onRecordingStopped;
+  window.Recorder.onError = function (err) {
+    var rs = $("recStatus");
+    if (rs) rs.textContent = "Lỗi ghi âm: " + err.message;
+  };
 
   // Đồng hồ đếm ngược phiên học 60 phút
   setInterval(tickSessionTimer, 1000);
