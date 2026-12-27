@@ -109,7 +109,8 @@ function syncNow(silent) {
       if (!state.currentLesson && state.lessons.length) {
         selectLesson(state.lessons[0].id);
       } else if (state.currentLesson) {
-        renderTranscriptStream();
+        updateDualFocusDisplay(state.currentIndex);
+        renderCollectedChips();
       }
       return res;
     })
