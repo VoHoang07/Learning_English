@@ -1,0 +1,500 @@
+"use strict";
+/* =========================================================
+   En-Interview Hub — main.js
+   Nối: thư viện bài (GitHub sync) + player A-B loop +
+   phụ đề 3 nấc + click-to-chunk + SRS + ghi âm + tiến độ.
+   ========================================================= */
+
+var $ = function (id) { return document.getElementById(id); };
+
+var state = {
+  lessons: [],
+  currentLesson: null,
+  currentSegment: null,
+  currentIndex: -1,
+  subtitleLevel: 0, // 0 ẩn | 1 hiện Anh + highlight chunk đã lưu | 2 hiện Việt (chỉ khi bấm)
+  cards: [],
+  reviewQueue: [],
+  currentCard: null,
+  recordingMeta: null, // {lessonId, segmentIndex, startedAt}
+  phase: "listen", // listen | chunks | speak  (đổi theo thao tác chính)
+  phaseStartedAt: Date.now(),
+  todayKey: todayKey()
+};
+
+function todayKey(d) {
+  d = d || new Date();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+
+function fmtMs(ms) {
+  var s = Math.floor(ms / 1000);
+  var m = Math.floor(s / 60);
+  var sec = s % 60;
+  if (m >= 60) {
+    var h = Math.floor(m / 60);
+    return h + ":" + String(m % 60).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+  }
+  return m + ":" + String(sec).padStart(2, "0");
+}
+function fmtNum(s) { return fmtMs(Math.round(s * 1000)); }
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/* ---------------- Boot ---------------- */
+document.addEventListener("DOMContentLoaded", function () {
+  state.cards = window.Store.getCards();
+  bindControls();
+  renderStreak();
+  renderProgress();
+  refreshSrsUI();
+  initPlayerThenSync();
+});
+
+function initPlayerThenSync() {
+  window.Player.createPlayer("player").then(function (yt) {
+    if (!yt) {
+      $("playerFallback").classList.remove("hidden");
+      $("player").classList.add("hidden");
+    }
+    window.Player.onSegmentChange = function (idx, seg) {
+      state.currentIndex = idx;
+      state.currentSegment = seg;
+      renderCaption();
+    };
+    window.Player.onLoop = function () { /* có thể tick tiến độ nói ở đây */ };
+    setPhase("listen");
+    syncNow(true);
+  });
+}
+
+function syncNow(silent) {
+  var status = $("syncStatus");
+  status.textContent = "Đang sync…";
+  return window.Sync.syncLessons()
+    .then(function (res) {
+      state.lessons = res.data.lessons || [];
+      renderLibrary();
+      status.textContent = "Đã sync " + state.lessons.length + " bài · " + new Date().toLocaleTimeString("vi-VN");
+      if (!state.currentLesson && state.lessons.length) {
+        selectLesson(state.lessons[0].id);
+      }
+      return res;
+    })
+    .catch(function (err) {
+      status.textContent = "Sync lỗi: " + err.message;
+      renderLibraryError(err);
+      if (!silent) console.error(err);
+    });
+}
+
+/* ---------------- Library ---------------- */
+function renderLibrary() {
+  var filter = $("topicFilter").value;
+  var list = $("lessonList");
+  var items = state.lessons.filter(function (l) { return filter === "all" || l.topic === filter; });
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-state">Chưa có bài nào khớp bộ lọc.<br/>Chạy pipeline ingest trên máy phụ rồi sync lại.</div>';
+    return;
+  }
+  list.innerHTML = "";
+  items.forEach(function (lesson) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lesson-card" + (state.currentLesson && state.currentLesson.id === lesson.id ? " active" : "");
+    btn.innerHTML =
+      '<div class="lesson-title">' + escapeHtml(lesson.title || lesson.id) + "</div>" +
+      '<div class="lesson-meta"><span class="tag">' + escapeHtml(lesson.topic || "SWE") + "</span>" +
+      "<span>" + fmtNum(lesson.durationSeconds || 0) + "</span>" +
+      "<span>" + lesson.segments.length + " câu</span></div>";
+    btn.addEventListener("click", function () { selectLesson(lesson.id); });
+    list.appendChild(btn);
+  });
+}
+
+function renderLibraryError(err) {
+  $("lessonList").innerHTML =
+    '<div class="empty-state">Không tải được lessons.json (' + escapeHtml(err.message) + ').<br/>' +
+    "Kiểm tra file <code>data/lessons.json</code> hoặc cấu hình Sync URL.</div>";
+}
+
+function selectLesson(id) {
+  var lesson = state.lessons.find(function (l) { return l.id === id; });
+  if (!lesson) return;
+  state.currentLesson = lesson;
+  state.subtitleLevel = 0; // reset về ẩn phụ đề (progressive disclosure)
+  $("openYoutube").href = "https://www.youtube.com/watch?v=" + lesson.youtubeId;
+  renderLibrary();
+  if (window.Player.ready) {
+    window.Player.loadLesson(lesson.youtubeId, lesson.segments);
+  } else {
+    // Player chưa ready (API chậm): khi ready sẽ load ở init — hiện phụ đề câu đầu.
+    if (lesson.segments[0]) {
+      state.currentSegment = lesson.segments[0];
+      state.currentIndex = 0;
+      renderCaption();
+    }
+  }
+}
+
+/* ---------------- Subtitle 3 nấc + click-to-chunk ---------------- */
+function savedChunksSet() {
+  var set = {};
+  state.cards.forEach(function (c) { set[c.chunk.toLowerCase()] = true; });
+  return set;
+}
+
+function renderCaption() {
+  var seg = state.currentSegment;
+  var box = $("captionText");
+  var trans = $("captionTrans");
+  trans.classList.add("hidden");
+
+  if (!seg) {
+    box.textContent = state.currentLesson ? "Bấm Phát để bắt đầu nghe." : "Chọn một bài ở thư viện để bắt đầu.";
+    box.className = "caption-text hidden-text";
+    return;
+  }
+
+  if (state.subtitleLevel === 0) {
+    box.textContent = seg.text;
+    box.className = "caption-text hidden-text"; // mờ đi nhắc "đang ẩn" — vẫn xem được khi thật sự cần
+    return;
+  }
+
+  box.className = "caption-text";
+  var saved = savedChunksSet();
+  var words = seg.text.split(/\s+/).filter(Boolean);
+  box.innerHTML = words.map(function (w) {
+    var clean = w.replace(/[^\w'-]/g, "");
+    var isSaved = saved[clean.toLowerCase()];
+    return '<span class="word" data-word="' + escapeHtml(clean) + '">' +
+      (isSaved ? "<mark>" + escapeHtml(w) + "</mark>" : escapeHtml(w)) + "</span>";
+  }).join(" ");
+
+  // Click 1 từ -> thử mở rộng thành 2-3 từ (chunk ngắn) qua prompt? Không: lưu ngay từ click,
+  // cho phép click tiếp từ kề để mở rộng bằng cách chọn dải? Giữ đơn giản: 1 lần click = 1 chunk
+  // gồm từ đó (mở rộng bằng Shift+click sang từ bên phải — xem handler).
+  box.querySelectorAll(".word").forEach(function (el) {
+    el.addEventListener("click", function (ev) {
+      onWordClick(el, ev, seg);
+    });
+  });
+
+  if (state.subtitleLevel >= 2) {
+    showTranslation(seg.text);
+  }
+}
+
+function onWordClick(el, ev, seg) {
+  var words = Array.prototype.map.call(
+    $("captionText").querySelectorAll(".word"),
+    function (n) { return n.getAttribute("data-word"); }
+  );
+  var idx = words.indexOf(el.getAttribute("data-word"));
+  // Shift+click: lấy thêm 2 từ tiếp theo (chunk 3 từ). Click thường: 1 từ.
+  var take = ev.shiftKey ? 3 : 1;
+  var chunk = words.slice(idx, idx + take).join(" ").trim();
+  if (!chunk) return;
+  addChunk(chunk, seg);
+}
+
+function addChunk(chunk, seg) {
+  var exists = state.cards.some(function (c) { return c.chunk.toLowerCase() === chunk.toLowerCase(); });
+  if (exists) {
+    $("chunkHint").textContent = "Chunk \"" + chunk + "\" đã có trong SRS.";
+    return;
+  }
+  // Dịch ngay (nền) để thẻ SRS có bản Việt; lỗi mạng thì để trống, dịch khi tới lượt ôn.
+  window.Translate.translate(chunk).catch(function () { return ""; }).then(function (vi) {
+    var card = window.SRS.createCard(chunk, vi, seg ? seg.text : "", Date.now());
+    state.cards.push(card);
+    window.Store.setCards(state.cards);
+    setPhase("chunks");
+    refreshSrsUI();
+    renderCaption();
+    $("chunkHint").textContent = "Đã lưu \"" + chunk + "\" vào SRS";
+  });
+}
+
+function showTranslation(text) {
+  var trans = $("captionTrans");
+  var cached = window.Translate.getCached(text);
+  if (cached) {
+    trans.textContent = cached;
+    trans.classList.remove("hidden");
+    return;
+  }
+  trans.textContent = "Đang dịch…";
+  trans.classList.remove("hidden");
+  window.Translate.translate(text).then(function (vi) {
+    trans.textContent = vi;
+  }).catch(function () {
+    trans.textContent = "(Không dịch được — kiểm tra mạng)";
+  });
+}
+
+/* ---------------- SRS UI ---------------- */
+function refreshSrsUI() {
+  // Hàng đợi ôn: thẻ đến hạn trước, chưa có thẻ đến hạn thì lấy thẻ đầu tiên để luyện.
+  var due = window.SRS.dueCards(state.cards);
+  state.reviewQueue = due.slice();
+  if (!state.reviewQueue.length && state.cards.length) {
+    state.reviewQueue = state.cards.slice().sort(function (a, b) { return a.dueAt - b.dueAt; });
+  }
+  state.currentCard = state.reviewQueue[0] || null;
+
+  $("srsDue").textContent = due.length + " đến hạn";
+
+  var chunkEl = $("reviewChunk"), transEl = $("reviewTrans"), ctxEl = $("reviewContext");
+  if (!state.currentCard) {
+    chunkEl.textContent = state.cards.length ? "Tất cả đã mastered 🎉" : "Chưa có cụm nào. Bấm vào phụ đề để thêm chunk.";
+    transEl.textContent = "";
+    ctxEl.textContent = "";
+  } else {
+    chunkEl.textContent = state.currentCard.chunk;
+    transEl.textContent = state.currentCard.translation || "";
+    ctxEl.textContent = state.currentCard.context ? "“" + state.currentCard.context + "”" : "";
+  }
+  renderChunkList();
+}
+
+function renderChunkList() {
+  var list = $("chunkList");
+  if (!state.cards.length) {
+    list.innerHTML = '<p class="hint">Chưa lưu chunk nào.</p>';
+    return;
+  }
+  var now = Date.now();
+  list.innerHTML = "";
+  state.cards.slice().sort(function (a, b) { return a.dueAt - b.dueAt; }).forEach(function (c) {
+    var div = document.createElement("div");
+    div.className = "chunk-item";
+    var stateTxt, cls;
+    if (c.mastered) { stateTxt = "★ Mastered"; cls = "mastered"; }
+    else if (c.dueAt <= now) { stateTxt = "Đến hạn"; cls = "due"; }
+    else { stateTxt = "Còn " + Math.max(1, Math.round((c.dueAt - now) / 3600000)) + "h"; cls = "waiting"; }
+    div.innerHTML =
+      '<span><span class="chunk-en">' + escapeHtml(c.chunk) + "</span><br/>" +
+      '<span class="chunk-vi">' + escapeHtml(c.translation || "") + "</span></span>" +
+      '<span class="chunk-state ' + cls + '">' + stateTxt + "</span>";
+    list.appendChild(div);
+  });
+}
+
+function gradeCurrent(grade) {
+  if (!state.currentCard) return;
+  var idx = state.cards.findIndex(function (c) { return c.id === state.currentCard.id; });
+  if (idx < 0) return;
+  state.cards[idx] = window.SRS.applyGrade(state.cards[idx], grade, Date.now());
+  window.Store.setCards(state.cards);
+  setPhase("speak");
+  refreshSrsUI();
+}
+
+/* ---------------- Recorder ---------------- */
+function toggleRecording() {
+  var rec = window.Recorder;
+  if (rec.isRecordingNow) {
+    rec.stop();
+    return;
+  }
+  state.recordingMeta = {
+    lessonId: state.currentLesson ? state.currentLesson.id : null,
+    segmentIndex: state.currentIndex
+  };
+  rec.start($("waveform")).then(function () {
+    $("recBtn").textContent = "■ Dừng";
+    $("recBtn").classList.add("recording");
+    $("recStatus").textContent = "Đang thu… nói đuổi theo câu mẫu.";
+    setPhase("speak");
+  }).catch(function (err) {
+    $("recStatus").textContent = "Không mở được micro: " + err.message;
+  });
+}
+
+function onRecordingStopped(blob, durationMs) {
+  $("recBtn").textContent = "● Thu âm";
+  $("recBtn").classList.remove("recording");
+  $("recTimer").textContent = fmtMs(durationMs);
+
+  var id = "rec-" + Date.now();
+  var rec = {
+    id: id,
+    blob: blob,
+    mimeType: blob.type || "audio/webm",
+    durationMs: durationMs,
+    createdAt: Date.now(),
+    lessonId: state.recordingMeta ? state.recordingMeta.lessonId : null,
+    segmentIndex: state.recordingMeta ? state.recordingMeta.segmentIndex : -1
+  };
+  window.Store.saveRecording(rec).then(function () {
+    var url = URL.createObjectURL(blob);
+    var audio = $("recAudio");
+    audio.src = url;
+    audio.classList.remove("hidden");
+    $("recPlayBtn").disabled = false;
+    $("recClearBtn").disabled = false;
+    $("recStatus").textContent = "Đã lưu vào Audio Journal (IndexedDB). Nghe lại để tự kiểm chứng.";
+    return window.Recorder.previewToCanvas(blob, $("waveform"));
+  }).catch(function (err) {
+    $("recStatus").textContent = "Lưu bản thu lỗi: " + err.message;
+  });
+}
+
+/* ---------------- Phases / tiến độ / streak ---------------- */
+var PHASE_TARGETS = { listen: 15 * 60 * 1000, chunks: 20 * 60 * 1000, speak: 25 * 60 * 1000 };
+
+function setPhase(p) {
+  // Ghi thời gian chặng trước vào tiến độ ngày hôm nay rồi đổi chặng.
+  var now = Date.now();
+  if (state.phase && state.phaseStartedAt) {
+    addPhaseTime(state.phase, now - state.phaseStartedAt);
+  }
+  state.phase = p;
+  state.phaseStartedAt = now;
+  ["listen", "chunks", "speak"].forEach(function (k) {
+    $("phase" + cap(k)).classList.toggle("active", k === p);
+  });
+  renderProgress();
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function addPhaseTime(phase, ms) {
+  if (ms <= 0) return;
+  var key = todayKey();
+  state.todayKey = key;
+  var day = window.Store.getDayProgress(key);
+  var field = phase === "listen" ? "listenMs" : phase === "chunks" ? "chunkMs" : "speakMs";
+  day[field] += ms;
+  day.done = totalStudyMs(day) >= PHASE_TARGETS.listen + PHASE_TARGETS.chunks + PHASE_TARGETS.speak;
+  window.Store.saveDayProgress(key, day);
+  if (day.done) bumpStreak(key);
+}
+
+function totalStudyMs(day) { return day.listenMs + day.chunkMs + day.speakMs; }
+
+function renderProgress() {
+  var day = window.Store.getDayProgress(state.todayKey);
+  // Cộng tạm thời gian chặng hiện tại (chưa chốt khi đổi chặng).
+  var live = Date.now() - state.phaseStartedAt;
+  var totals = {
+    listen: day.listenMs + (state.phase === "listen" ? live : 0),
+    chunks: day.chunkMs + (state.phase === "chunks" ? live : 0),
+    speak: day.speakMs + (state.phase === "speak" ? live : 0)
+  };
+  [["Listen", totals.listen, PHASE_TARGETS.listen],
+   ["Chunks", totals.chunks, PHASE_TARGETS.chunks],
+   ["Speak", totals.speak, PHASE_TARGETS.speak]].forEach(function (row) {
+    var name = row[0], ms = row[1], target = row[2];
+    $("phase" + name + "Time").textContent = fmtMs(ms) + " / " + fmtMs(target);
+    $("phase" + name + "Bar").style.width = Math.min(100, (ms / target) * 100) + "%";
+  });
+}
+
+function bumpStreak(dayKey) {
+  var s = window.Store.getStreak();
+  if (s.lastDay === dayKey) return;
+  var yesterday = todayKey(new Date(Date.now() - 86400000));
+  s.count = (s.lastDay === yesterday) ? (s.count || 0) + 1 : 1;
+  s.lastDay = dayKey;
+  window.Store.setStreak(s);
+  renderStreak();
+}
+
+function renderStreak() {
+  var s = window.Store.getStreak();
+  $("streak").textContent = "🔥 " + (s.count || 0) + " ngày";
+}
+
+/* ---------------- Controls & phím tắt ---------------- */
+function bindControls() {
+  $("syncBtn").addEventListener("click", function () { syncNow(false); });
+  $("topicFilter").addEventListener("change", renderLibrary);
+
+  $("playBtn").addEventListener("click", function () {
+    window.Player.togglePlay();
+    setPhase(state.subtitleLevel > 0 ? "chunks" : "listen");
+  });
+  $("prevBtn").addEventListener("click", function () { window.Player.prevSegment(); });
+  $("nextBtn").addEventListener("click", function () { window.Player.nextSegment(); });
+
+  document.querySelectorAll(".rate").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".rate").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      window.Player.setRate(parseFloat(b.getAttribute("data-rate")));
+    });
+  });
+
+  $("loopToggle").addEventListener("change", function (e) {
+    window.Player.setLoop(e.target.checked);
+  });
+
+  $("showEnBtn").addEventListener("click", function () {
+    state.subtitleLevel = Math.max(1, state.subtitleLevel);
+    setPhase("chunks");
+    renderCaption();
+  });
+  $("showViBtn").addEventListener("click", function () {
+    state.subtitleLevel = 2;
+    setPhase("chunks");
+    renderCaption();
+  });
+
+  document.querySelectorAll(".grade").forEach(function (b) {
+    b.addEventListener("click", function () {
+      gradeCurrent(parseInt(b.getAttribute("data-grade"), 10));
+    });
+  });
+
+  $("recBtn").addEventListener("click", toggleRecording);
+  $("recPlayBtn").addEventListener("click", function () { $("recAudio").play(); });
+  $("recClearBtn").addEventListener("click", function () {
+    $("recAudio").pause();
+    $("recAudio").classList.add("hidden");
+    $("recPlayBtn").disabled = true;
+    $("recClearBtn").disabled = true;
+    $("recStatus").textContent = "Đã xoá bản thu đang phát (bản lưu trong IndexedDB vẫn còn — xoá triệt để ở bản sau).";
+    var c = $("waveform").getContext("2d");
+    c.fillStyle = "#0f172a"; c.fillRect(0, 0, $("waveform").width, $("waveform").height);
+  });
+
+  window.Recorder.onTick = function (ms) { $("recTimer").textContent = fmtMs(ms); };
+  window.Recorder.onStop = onRecordingStopped;
+  window.Recorder.onError = function (err) {
+    $("recStatus").textContent = "Lỗi ghi âm: " + err.message;
+  };
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      window.Player.togglePlay();
+    } else if (e.key === "r" || e.key === "R") {
+      var t = $("loopToggle");
+      t.checked = !t.checked;
+      window.Player.setLoop(t.checked);
+    } else if (e.key === "ArrowRight") {
+      window.Player.nextSegment();
+    } else if (e.key === "ArrowLeft") {
+      window.Player.prevSegment();
+    } else if (e.key === "v" || e.key === "V") {
+      state.subtitleLevel = state.subtitleLevel >= 1 ? 0 : 1;
+      renderCaption();
+    }
+  });
+
+  // Cập nhật thanh tiến độ mỗi giây (thời gian chặng hiện tại).
+  setInterval(renderProgress, 1000);
+  window.addEventListener("beforeunload", function () {
+    if (state.phase) addPhaseTime(state.phase, Date.now() - state.phaseStartedAt);
+  });
+}

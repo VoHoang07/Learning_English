@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "bug-hunt-swarm",
+      "source": "file:///Users/vohoang/Documents/Learning_English/.prompts/skills/bug-hunt-swarm",
+      "digest": "fnv1a32:a027a3ac"
+    },
+    {
+      "name": "github-actions-debugger",
+      "source": "file:///Users/vohoang/Documents/Learning_English/.prompts/skills/github-actions-debugger",
+      "digest": "fnv1a32:56e1ed1b"
+    },
+    {
+      "name": "systematic-debugging",
+      "source": "file:///Users/vohoang/Documents/Learning_English/.prompts/skills/systematic-debugging",
+      "digest": "fnv1a32:6d20f120"
+    },
+    {
+      "name": "test-fixing",
+      "source": "file:///Users/vohoang/Documents/Learning_English/.prompts/skills/test-fixing",
+      "digest": "fnv1a32:1b7bb4a3"
+    },
+    {
+      "name": "youtube-lesson-ingestion",
+      "source": "file:///Users/vohoang/Documents/Learning_English/.prompts/skills/youtube-lesson-ingestion",
+      "digest": "fnv1a32:d72500e7"
+    }
+  ]
+}

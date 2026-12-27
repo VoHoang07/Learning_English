@@ -1,0 +1,23 @@
+name: Validate lessons.json
+
+on:
+  push:
+    paths:
+      - "data/lessons.json"
+      - "scripts/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "data/lessons.json"
+      - "scripts/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate lessons.json
+        run: python3 scripts/validate_lessons.py data/lessons.json

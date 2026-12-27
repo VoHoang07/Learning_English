@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>En-Interview Hub</title>
+<link rel="stylesheet" href="src/styles.css" />
+<link rel="icon" href="data:," />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🎧</span>
+      <div>
+        <h1>En-Interview Hub</h1>
+        <p>Nghe · Khung/Chunks · Nói (60 phút/ngày)</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="streak" class="streak" title="Chuỗi học liên tiếp">🔥 0 ngày</span>
+      <button id="syncBtn" class="btn ghost" type="button">↻ Sync từ GitHub</button>
+      <span id="syncStatus" class="sync-status" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <section class="phase-bar" aria-label="Tiến độ buổi học">
+    <div id="phaseListen" class="phase">
+      <span class="phase-name">1 · Nghe</span>
+      <span class="phase-time" id="phaseListenTime">0:00 / 15:00</span>
+      <div class="phase-track"><div id="phaseListenBar" class="phase-fill"></div></div>
+    </div>
+    <div id="phaseChunks" class="phase">
+      <span class="phase-name">2 · Khung/Chunks</span>
+      <span class="phase-time" id="phaseChunksTime">0:00 / 20:00</span>
+      <div class="phase-track"><div id="phaseChunksBar" class="phase-fill alt"></div></div>
+    </div>
+    <div id="phaseSpeak" class="phase">
+      <span class="phase-name">3 · Nói/Shadowing</span>
+      <span class="phase-time" id="phaseSpeakTime">0:00 / 25:00</span>
+      <div class="phase-track"><div id="phaseSpeakBar" class="phase-fill alt2"></div></div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <aside class="panel library">
+      <div class="panel-head">
+        <h2>Thư viện bài</h2>
+        <select id="topicFilter" aria-label="Lọc chủ đề">
+          <option value="all">Tất cả chủ đề</option>
+          <option value="SWE">SWE</option>
+          <option value="Mock Interview">Mock Interview</option>
+          <option value="E-commerce">E-commerce</option>
+        </select>
+      </div>
+      <div id="lessonList" class="lesson-list"></div>
+      <p class="hint">Dữ liệu bài học: <code>data/lessons.json</code>. Chưa có bài? Chạy pipeline ingest (xem README).</p>
+    </aside>
+
+    <section class="panel stage">
+      <div class="player-wrap">
+        <div id="player"></div>
+        <div id="playerFallback" class="player-fallback hidden">
+          <p>Không nhúng được video (mạng/adblock?).</p>
+          <a id="openYoutube" href="#" target="_blank" rel="noopener">Mở trên YouTube ↗</a>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="playBtn" class="btn primary" type="button">▶ Phát / Tạm dừng <kbd>Space</kbd></button>
+        <button id="prevBtn" class="btn" type="button">← Câu trước</button>
+        <button id="nextBtn" class="btn" type="button">Câu sau →</button>
+        <div class="rate-group" role="group" aria-label="Tốc độ phát">
+          <button class="btn rate" type="button" data-rate="0.8">0.8x</button>
+          <button class="btn rate active" type="button" data-rate="1">1.0x</button>
+          <button class="btn rate" type="button" data-rate="1.25">1.25x</button>
+        </div>
+        <label class="toggle"><input id="loopToggle" type="checkbox" checked /> A-B Loop <kbd>R</kbd></label>
+      </div>
+
+      <div id="captionBox" class="subtitle">
+        <p id="captionText" class="caption-text">Chọn một bài ở thư viện để bắt đầu.</p>
+        <p id="captionTrans" class="caption-trans hidden"></p>
+        <div class="subtitle-actions">
+          <button id="showEnBtn" class="btn small" type="button">Hiện phụ đề Anh (highlight chunk) <kbd>V</kbd></button>
+          <button id="showViBtn" class="btn small" type="button">Dịch sang tiếng Việt (chỉ khi bấm)</button>
+          <span id="chunkHint" class="hint inline">Bấm vào cụm từ trong phụ đề để lưu chunk + dịch.</span>
+        </div>
+      </div>
+
+      <div class="recorder">
+        <div class="recorder-head">
+          <h3>Thu âm &amp; Shadowing</h3>
+          <span id="recStatus" class="hint">Chưa thu. Nói đuổi theo câu mẫu rồi nghe lại.</span>
+        </div>
+        <div class="recorder-controls">
+          <button id="recBtn" class="btn danger" type="button">● Thu âm</button>
+          <button id="recPlayBtn" class="btn" type="button" disabled>▶ Nghe lại</button>
+          <button id="recClearBtn" class="btn ghost" type="button" disabled>Xoá bản thu</button>
+          <span id="recTimer" class="hint">0:00</span>
+        </div>
+        <canvas id="waveform" width="720" height="64" aria-label="Sóng âm bản thu"></canvas>
+        <audio id="recAudio" class="hidden" controls></audio>
+      </div>
+    </section>
+
+    <aside class="panel srs-panel">
+      <div class="panel-head">
+        <h2>SRS — Ôn cụm từ</h2>
+        <span id="srsDue" class="badge">0 đến hạn</span>
+      </div>
+      <div id="reviewCard" class="review-card">
+        <p class="review-chunk" id="reviewChunk">Chưa có cụm nào. Bấm vào phụ đề để thêm chunk.</p>
+        <p class="review-trans" id="reviewTrans"></p>
+        <p class="review-context" id="reviewContext"></p>
+        <div class="grade-row">
+          <button class="btn grade g0" type="button" data-grade="0">Quên / Dịch thầm</button>
+          <button class="btn grade g1" type="button" data-grade="1">Hơi khựng</button>
+          <button class="btn grade g2" type="button" data-grade="2">Nói trôi chảy ✓</button>
+        </div>
+        <p class="hint">Mastered = 3 lần "Nói trôi chảy" liên tiếp. Chống ảo giác "đã xem = đã thuộc".</p>
+      </div>
+      <h3 class="subhead">Chunk đã lưu</h3>
+      <div id="chunkList" class="chunk-list"></div>
+    </aside>
+  </main>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="src/srs.js"></script>
+<script src="src/store.js"></script>
+<script src="src/translate.js"></script>
+<script src="src/sync.js"></script>
+<script src="src/player.js"></script>
+<script src="src/recorder.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
