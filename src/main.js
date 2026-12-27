@@ -81,7 +81,7 @@ function initPlayerThenSync() {
     window.Player.onSegmentChange = function (idx, seg) {
       state.currentIndex = idx;
       state.currentSegment = seg;
-      renderCaption();
+      updateActiveStreamLine(idx);
     };
     window.Player.onLoop = function () { /* lặp lại câu */ };
     syncNow(true);
@@ -94,7 +94,7 @@ function syncNow(silent) {
   return window.Sync.syncLessons()
     .then(function (res) {
       state.lessons = res.data.lessons || [];
-      renderLibrary();
+      renderLessonPicker();
       status.textContent = "Đã sync " + state.lessons.length + " bài · " + new Date().toLocaleTimeString("vi-VN");
       if (!state.currentLesson && state.lessons.length) {
         selectLesson(state.lessons[0].id);
@@ -103,61 +103,122 @@ function syncNow(silent) {
     })
     .catch(function (err) {
       status.textContent = "Sync lỗi: " + err.message;
-      renderLibraryError(err);
       if (!silent) console.error(err);
     });
 }
 
-/* ---------------- Library ---------------- */
-function renderLibrary() {
+/* ---------------- Library & Lesson Picker ---------------- */
+function renderLessonPicker() {
   var filter = $("topicFilter").value;
-  var list = $("lessonList");
+  var dropdown = $("lessonSelectDropdown");
+  if (!dropdown) return;
+
   var items = state.lessons.filter(function (l) { return filter === "all" || l.topic === filter; });
+  dropdown.innerHTML = "";
+
   if (!items.length) {
-    list.innerHTML = '<div class="empty-state">Chưa có bài nào khớp bộ lọc.<br/>Chạy pipeline ingest trên máy phụ rồi sync lại.</div>';
+    var opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "-- Chưa có bài --";
+    dropdown.appendChild(opt);
     return;
   }
-  list.innerHTML = "";
-  items.forEach(function (lesson) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "lesson-card" + (state.currentLesson && state.currentLesson.id === lesson.id ? " active" : "");
-    btn.innerHTML =
-      '<div class="lesson-title">' + escapeHtml(lesson.title || lesson.id) + "</div>" +
-      '<div class="lesson-meta"><span class="tag">' + escapeHtml(lesson.topic || "SWE") + "</span>" +
-      "<span>" + fmtNum(lesson.durationSeconds || 0) + "</span>" +
-      "<span>" + lesson.segments.length + " câu</span></div>";
-    btn.addEventListener("click", function () { selectLesson(lesson.id); });
-    list.appendChild(btn);
-  });
-}
 
-function renderLibraryError(err) {
-  $("lessonList").innerHTML =
-    '<div class="empty-state">Không tải được lessons.json (' + escapeHtml(err.message) + ').<br/>' +
-    "Kiểm tra file <code>data/lessons.json</code> hoặc cấu hình Sync URL.</div>";
+  items.forEach(function (lesson) {
+    var opt = document.createElement("option");
+    opt.value = lesson.id;
+    opt.textContent = "[" + (lesson.topic || "SWE") + "] " + lesson.title;
+    if (state.currentLesson && state.currentLesson.id === lesson.id) {
+      opt.selected = true;
+    }
+    dropdown.appendChild(opt);
+  });
 }
 
 function selectLesson(id) {
   var lesson = state.lessons.find(function (l) { return l.id === id; });
   if (!lesson) return;
   state.currentLesson = lesson;
-  state.subtitleLevel = 0; // reset về ẩn phụ đề (progressive disclosure)
+  state.subtitleLevel = 1; // Mặc định hiện phụ đề rõ ràng trên màn hình chữ chạy
   $("openYoutube").href = "https://www.youtube.com/watch?v=" + lesson.youtubeId;
-  renderLibrary();
+
+  renderLessonPicker();
+  renderTranscriptStream();
+
   if (window.Player.ready) {
     window.Player.loadLesson(lesson.youtubeId, lesson.segments);
   } else {
-    // Player chưa ready (API chậm): khi ready sẽ load ở init — hiện phụ đề câu đầu.
     if (lesson.segments[0]) {
       state.currentSegment = lesson.segments[0];
       state.currentIndex = 0;
-      renderCaption();
+      updateActiveStreamLine(0);
     }
   }
 }
 
-/* ---------------- Subtitle 3 nấc + click-to-chunk ---------------- */
+/* ---------------- MÀN HÌNH CHỮ CHẠY (Transcript Stream) ---------------- */
+function renderTranscriptStream() {
+  var box = $("transcriptStream");
+  var counter = $("streamCounter");
+  if (!box) return;
+
+  if (!state.currentLesson || !state.currentLesson.segments || !state.currentLesson.segments.length) {
+    box.innerHTML = '<p class="hint">Chưa chọn bài học nào.</p>';
+    if (counter) counter.textContent = "0 câu";
+    return;
+  }
+
+  var segments = state.currentLesson.segments;
+  if (counter) counter.textContent = segments.length + " câu";
+  var saved = savedChunksSet();
+
+  box.innerHTML = "";
+  segments.forEach(function (seg, idx) {
+    var row = document.createElement("div");
+    row.className = "stream-line" + (idx === state.currentIndex ? " active" : "");
+    row.id = "stream-line-" + idx;
+    row.setAttribute("data-index", idx);
+
+    // Highlight các từ đã lưu
+    var words = seg.text.split(/\s+/).filter(Boolean);
+    var htmlText = words.map(function (w) {
+      var clean = w.replace(/[^\w'-]/g, "");
+      var isSaved = saved[clean.toLowerCase()];
+      return isSaved ? "<mark>" + escapeHtml(w) + "</mark>" : escapeHtml(w);
+    }).join(" ");
+
+    row.innerHTML =
+      '<span class="stream-time">' + fmtNum(seg.start) + "</span>" +
+      '<div class="stream-text">' + htmlText + "</div>";
+
+    // Click vào câu -> tua video tới câu đó
+    row.addEventListener("click", function (e) {
+      // Nếu user đang bôi đen text thì không tua video
+      var sel = window.getSelection ? window.getSelection().toString() : "";
+      if (sel && sel.trim().length > 0) return;
+      window.Player.seekToSegment(idx);
+    });
+
+    box.appendChild(row);
+  });
+}
+
+function updateActiveStreamLine(idx) {
+  var box = $("transcriptStream");
+  if (!box) return;
+
+  // Gỡ bỏ class active cũ
+  box.querySelectorAll(".stream-line.active").forEach(function (el) {
+    el.classList.remove("active");
+  });
+
+  var target = document.getElementById("stream-line-" + idx);
+  if (target) {
+    target.classList.add("active");
+    // Tự động cuộn mượt mà vào giữa khung nhìn chữ chạy
+    target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
 function savedChunksSet() {
   var set = {};
   state.cards.forEach(function (c) { set[c.chunk.toLowerCase()] = true; });
@@ -234,22 +295,33 @@ function updateLastSelection() {
 }
 
 function saveSelectedTextAsChunk() {
-  // Lấy từ selection hiện tại hoặc từ vùng vừa bôi đen trước đó
   var sel = window.getSelection ? window.getSelection() : null;
   var rawText = (sel && sel.toString().trim()) || state.lastSelectedText || "";
   var chunk = cleanChunkText(rawText);
 
   if (!chunk) {
-    $("chunkHint").textContent = "Hãy dùng chuột bôi đen từ/cụm trong phụ đề rồi ấn phím S (hoặc bấm nút ➕ Lưu).";
+    $("chunkHint").textContent = "Hãy dùng chuột bôi đen từ/cụm từ rồi ấn phím S (hoặc bấm ➕ Lưu).";
     return;
   }
-  // Giới hạn hợp lý: không lưu cả đoạn văn quá 15 từ vào SRS làm chunk
   var wordCount = chunk.split(/\s+/).length;
   if (wordCount > 15) {
     $("chunkHint").textContent = "Cụm quá dài (" + wordCount + " từ). Nên bôi đen cụm ngắn 1–5 từ để học.";
     return;
   }
-  addChunk(chunk, state.currentSegment);
+
+  // Xác định câu nguồn chứa đoạn bôi đen
+  var targetSeg = state.currentSegment;
+  if (sel && sel.anchorNode) {
+    var lineEl = sel.anchorNode.parentElement ? sel.anchorNode.parentElement.closest(".stream-line") : null;
+    if (lineEl && lineEl.hasAttribute("data-index") && state.currentLesson) {
+      var segIdx = parseInt(lineEl.getAttribute("data-index"), 10);
+      if (state.currentLesson.segments[segIdx]) {
+        targetSeg = state.currentLesson.segments[segIdx];
+      }
+    }
+  }
+
+  addChunk(chunk, targetSeg);
 }
 
 function addChunk(chunk, seg) {
@@ -272,7 +344,7 @@ function addChunk(chunk, seg) {
     window.Store.setCards(state.cards);
     state.isAnswerRevealed = false;
     refreshSrsUI();
-    renderCaption(true);
+    renderTranscriptStream(); // Cập nhật highlight vàng ngay trên màn hình chữ chạy
     $("chunkHint").textContent = "Đã lưu \"" + chunk + "\" vào SRS (kèm đoạn nhạc/audio gốc)";
   });
 }
@@ -376,7 +448,7 @@ function deleteCard(cardId) {
   window.Store.setCards(state.cards);
   state.isAnswerRevealed = false;
   refreshSrsUI();
-  renderCaption(true); // Gỡ bỏ highlight trên phụ đề nếu chunk vừa bị xoá
+  renderTranscriptStream(); // Gỡ bỏ highlight trên màn hình chữ chạy nếu chunk vừa bị xoá
   $("chunkHint").textContent = "Đã xoá \"" + name + "\" khỏi SRS.";
 }
 
@@ -660,7 +732,18 @@ function bindControls() {
   }
 
   $("syncBtn").addEventListener("click", function () { syncNow(false); });
-  $("topicFilter").addEventListener("change", renderLibrary);
+  $("topicFilter").addEventListener("change", function () {
+    renderLessonPicker();
+    var first = $("lessonSelectDropdown").value;
+    if (first) selectLesson(first);
+  });
+
+  var dropdown = $("lessonSelectDropdown");
+  if (dropdown) {
+    dropdown.addEventListener("change", function () {
+      if (dropdown.value) selectLesson(dropdown.value);
+    });
+  }
 
   $("playBtn").addEventListener("click", function () {
     window.Player.togglePlay();
@@ -685,8 +768,8 @@ function bindControls() {
     renderCaption(true);
   });
   $("showViBtn").addEventListener("click", function () {
-    state.subtitleLevel = 2;
-    renderCaption(true);
+    if (!state.currentSegment) return;
+    showTranslation(state.currentSegment.text);
   });
 
   // Nút bấm trực tiếp lưu cụm đang bôi đen

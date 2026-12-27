@@ -311,6 +311,1512 @@
           "text": "♪ Never gonna tell a lie and hurt you ♪"
         }
       ]
+    },
+    {
+      "id": "yt-DHjqpvDnNGE",
+      "youtubeId": "DHjqpvDnNGE",
+      "url": "https://www.youtube.com/watch?v=DHjqpvDnNGE",
+      "title": "JavaScript in 100 Seconds",
+      "channel": "Fireship",
+      "topic": "SWE",
+      "durationSeconds": 157,
+      "language": "en",
+      "segments": [
+        {
+          "start": 2.08,
+          "end": 6.319,
+          "text": "javascript a high level single threaded"
+        },
+        {
+          "start": 6.319,
+          "end": 7.759,
+          "text": "garbage collected interpreted or just in"
+        },
+        {
+          "start": 7.759,
+          "end": 9.679,
+          "text": "time compiled prototype-based"
+        },
+        {
+          "start": 9.679,
+          "end": 11.84,
+          "text": "multi-paradigm dynamic language with a"
+        },
+        {
+          "start": 11.84,
+          "end": 14.719,
+          "text": "non-blocking event loop made famous for"
+        },
+        {
+          "start": 14.719,
+          "end": 16.64,
+          "text": "building websites it was created in 1995"
+        },
+        {
+          "start": 16.64,
+          "end": 18.24,
+          "text": "in just one week by brendan ike with the"
+        },
+        {
+          "start": 18.24,
+          "end": 19.92,
+          "text": "goal of adding an easy to learn"
+        },
+        {
+          "start": 19.92,
+          "end": 21.92,
+          "text": "scripting language to the netscape"
+        },
+        {
+          "start": 21.92,
+          "end": 23.519,
+          "text": "browser it was originally named mocha"
+        },
+        {
+          "start": 23.519,
+          "end": 25.439,
+          "text": "but the genius marketing people of the"
+        },
+        {
+          "start": 25.439,
+          "end": 27.279,
+          "text": "time wanted it to sound like that sexy"
+        },
+        {
+          "start": 27.279,
+          "end": 28.88,
+          "text": "new java language today it's a fully"
+        },
+        {
+          "start": 28.88,
+          "end": 30.72,
+          "text": "featured language that continues to"
+        },
+        {
+          "start": 30.72,
+          "end": 32.32,
+          "text": "evolve through the ecmascript standard"
+        },
+        {
+          "start": 32.32,
+          "end": 34.0,
+          "text": "it's most well known for building"
+        },
+        {
+          "start": 34.0,
+          "end": 35.44,
+          "text": "front-end web applications because it's"
+        },
+        {
+          "start": 35.44,
+          "end": 37.36,
+          "text": "the only language other than web"
+        },
+        {
+          "start": 37.36,
+          "end": 39.44,
+          "text": "assembly that is natively supported in"
+        },
+        {
+          "start": 39.44,
+          "end": 41.12,
+          "text": "browsers however anything that can be"
+        },
+        {
+          "start": 41.12,
+          "end": 43.12,
+          "text": "built with javascript will be built with"
+        },
+        {
+          "start": 43.12,
+          "end": 45.28,
+          "text": "javascript like server-side applications"
+        },
+        {
+          "start": 45.28,
+          "end": 47.68,
+          "text": "with node.js mobile applications with"
+        },
+        {
+          "start": 47.68,
+          "end": 49.28,
+          "text": "react native or ionic and desktop apps"
+        },
+        {
+          "start": 49.28,
+          "end": 51.44,
+          "text": "with electron it's an interpreted"
+        },
+        {
+          "start": 51.44,
+          "end": 53.36,
+          "text": "scripting language but tools like the v8"
+        },
+        {
+          "start": 53.36,
+          "end": 55.44,
+          "text": "engine and chromium use a just-in-time"
+        },
+        {
+          "start": 55.44,
+          "end": 57.52,
+          "text": "compiler to convert it to machine code"
+        },
+        {
+          "start": 57.52,
+          "end": 59.84,
+          "text": "at runtime it's also excellent at"
+        },
+        {
+          "start": 59.84,
+          "end": 61.199,
+          "text": "handling i o intensive jobs despite the"
+        },
+        {
+          "start": 61.199,
+          "end": 63.52,
+          "text": "fact that it's a single threaded"
+        },
+        {
+          "start": 63.52,
+          "end": 65.199,
+          "text": "language made possible by a non-blocking"
+        },
+        {
+          "start": 65.199,
+          "end": 66.88,
+          "text": "event loop that can queue up work in the"
+        },
+        {
+          "start": 66.88,
+          "end": 68.96,
+          "text": "background without blocking the main"
+        },
+        {
+          "start": 68.96,
+          "end": 71.28,
+          "text": "thread to get started create a file"
+        },
+        {
+          "start": 71.28,
+          "end": 73.439,
+          "text": "ending in.js your code will start"
+        },
+        {
+          "start": 73.439,
+          "end": 75.2,
+          "text": "executing from the global context use"
+        },
+        {
+          "start": 75.2,
+          "end": 77.04,
+          "text": "the console to log a value with the"
+        },
+        {
+          "start": 77.04,
+          "end": 78.64,
+          "text": "built-in debugger now think about where"
+        },
+        {
+          "start": 78.64,
+          "end": 80.96,
+          "text": "you want to run this file is it a"
+        },
+        {
+          "start": 80.96,
+          "end": 82.72,
+          "text": "front-end browser or a back-end node.js"
+        },
+        {
+          "start": 82.72,
+          "end": 84.32,
+          "text": "server in the browser you can reference"
+        },
+        {
+          "start": 84.32,
+          "end": 86.4,
+          "text": "it with a script tag then the browser"
+        },
+        {
+          "start": 86.4,
+          "end": 88.56,
+          "text": "will execute it when you open that html"
+        },
+        {
+          "start": 88.56,
+          "end": 90.56,
+          "text": "file on a website javascript is often"
+        },
+        {
+          "start": 90.56,
+          "end": 92.32,
+          "text": "used to grab an element from the dom"
+        },
+        {
+          "start": 92.32,
+          "end": 94.0,
+          "text": "document query selector will grab the"
+        },
+        {
+          "start": 94.0,
+          "end": 96.64,
+          "text": "first button then we can assign it to a"
+        },
+        {
+          "start": 96.64,
+          "end": 98.24,
+          "text": "variable with either var let or const"
+        },
+        {
+          "start": 98.24,
+          "end": 100.159,
+          "text": "var is the og way to do it but is"
+        },
+        {
+          "start": 100.159,
+          "end": 102.079,
+          "text": "typically avoided let is for variables"
+        },
+        {
+          "start": 102.079,
+          "end": 104.0,
+          "text": "that can be reassigned while const is"
+        },
+        {
+          "start": 104.0,
+          "end": 105.68,
+          "text": "for variables that cannot be reassigned"
+        },
+        {
+          "start": 105.68,
+          "end": 107.36,
+          "text": "now to make the button interactive we"
+        },
+        {
+          "start": 107.36,
+          "end": 109.52,
+          "text": "can add an event listener to it by"
+        },
+        {
+          "start": 109.52,
+          "end": 111.28,
+          "text": "defining a function for the on click"
+        },
+        {
+          "start": 111.28,
+          "end": 113.52,
+          "text": "event we can use the function keyword"
+        },
+        {
+          "start": 113.52,
+          "end": 115.119,
+          "text": "here or the more concise arrow syntax"
+        },
+        {
+          "start": 115.119,
+          "end": 117.04,
+          "text": "now the event loop will execute this"
+        },
+        {
+          "start": 117.04,
+          "end": 118.64,
+          "text": "function whenever a new click occurs"
+        },
+        {
+          "start": 118.64,
+          "end": 120.56,
+          "text": "functions are first class objects to"
+        },
+        {
+          "start": 120.56,
+          "end": 122.56,
+          "text": "support functional programming patterns"
+        },
+        {
+          "start": 122.56,
+          "end": 124.88,
+          "text": "but javascript also supports classes and"
+        },
+        {
+          "start": 124.88,
+          "end": 126.32,
+          "text": "inheritance for object oriented patterns"
+        },
+        {
+          "start": 126.32,
+          "end": 128.319,
+          "text": "even though it's single threaded it can"
+        },
+        {
+          "start": 128.319,
+          "end": 130.959,
+          "text": "do work asynchronously with the promise"
+        },
+        {
+          "start": 130.959,
+          "end": 133.2,
+          "text": "api which also supports the async await"
+        },
+        {
+          "start": 133.2,
+          "end": 135.36,
+          "text": "syntax js code can also run on the"
+        },
+        {
+          "start": 135.36,
+          "end": 136.959,
+          "text": "server thanks to the nodejs runtime"
+        },
+        {
+          "start": 136.959,
+          "end": 138.4,
+          "text": "instead of buttons on a web page it"
+        },
+        {
+          "start": 138.4,
+          "end": 140.16,
+          "text": "interacts with things like the file"
+        },
+        {
+          "start": 140.16,
+          "end": 142.0,
+          "text": "system api execute your code on the"
+        },
+        {
+          "start": 142.0,
+          "end": 143.599,
+          "text": "server by pulling up the terminal and"
+        },
+        {
+          "start": 143.599,
+          "end": 145.76,
+          "text": "entering the node command this has been"
+        },
+        {
+          "start": 145.76,
+          "end": 147.28,
+          "text": "javascript in 100 seconds hit the like"
+        },
+        {
+          "start": 147.28,
+          "end": 149.04,
+          "text": "button and subscribe if you want to see"
+        },
+        {
+          "start": 149.04,
+          "end": 150.48,
+          "text": "more short videos like this and become a"
+        },
+        {
+          "start": 150.48,
+          "end": 152.319,
+          "text": "fireship pro member if you want to learn"
+        },
+        {
+          "start": 152.319,
+          "end": 154.16,
+          "text": "how to do all kinds of crazy stuff with"
+        },
+        {
+          "start": 154.16,
+          "end": 157.599,
+          "text": "javascript thanks for watching and i"
+        }
+      ]
+    },
+    {
+      "id": "yt-1mHjMNZZvFo",
+      "youtubeId": "1mHjMNZZvFo",
+      "url": "https://www.youtube.com/watch?v=1mHjMNZZvFo",
+      "title": "08 common Interview question and answers - Job Interview Skills",
+      "channel": "Learn English | Let's Talk - Free English Lessons",
+      "topic": "Mock Interview",
+      "durationSeconds": 719,
+      "language": "en",
+      "segments": [
+        {
+          "start": 5.74,
+          "end": 12.6,
+          "text": "Hello my name is Niharika. When you apply for a job and your'e called for an interview,"
+        },
+        {
+          "start": 12.61,
+          "end": 17.29,
+          "text": "there are various questions that are asked and the better prepared you are, the more"
+        },
+        {
+          "start": 17.29,
+          "end": 23.14,
+          "text": "successful your interview would be. Well, you might have come across various videos"
+        },
+        {
+          "start": 23.14,
+          "end": 29.8,
+          "text": "online that talk about the most common interview questions and answers. This video would be"
+        },
+        {
+          "start": 29.8,
+          "end": 34.579,
+          "text": "a little different, because it's not just about the questions and answers, we are gonna"
+        },
+        {
+          "start": 34.579,
+          "end": 41.19,
+          "text": "talk. I'm also gonna explain that what exactly the interviewer thinks, when he's asking certain"
+        },
+        {
+          "start": 41.19,
+          "end": 47.81,
+          "text": "questions. What exact answers he's looking at and what are the common mistakes that you usually do."
+        },
+        {
+          "start": 54.859,
+          "end": 59.71,
+          "text": "The first most common question that is asked by the interviewer is, So tell me something"
+        },
+        {
+          "start": 59.71,
+          "end": 67.3,
+          "text": "about yourself or he or she might also ask, that run me through your CV? Now here the"
+        },
+        {
+          "start": 67.3,
+          "end": 75.47,
+          "text": "interviewer is not really interested in your answer. What they are looking at is your confidence,"
+        },
+        {
+          "start": 75.47,
+          "end": 81.83,
+          "text": "your enthusiasm and the passion that you answer with. So it's the best time that you show"
+        },
+        {
+          "start": 81.83,
+          "end": 88.73,
+          "text": "off your communication skills. Now usually I have observed that many people end up saying,"
+        },
+        {
+          "start": 88.73,
+          "end": 94.61,
+          "text": "Ahh I love watching movies, I think I love partying. I have so many friends, so I really"
+        },
+        {
+          "start": 94.61,
+          "end": 100.95,
+          "text": "enjoy partying. No that's not the right way that you answer to this question. What you"
+        },
+        {
+          "start": 100.95,
+          "end": 107.43,
+          "text": "need to talk about is your education, where you grew up or you can also talk about your"
+        },
+        {
+          "start": 107.43,
+          "end": 113.73,
+          "text": "past work experience, if you have any and your personal interests. For example, you"
+        },
+        {
+          "start": 113.73,
+          "end": 120.77,
+          "text": "can say, Ahh well I grew up in France and I studied accounting. I also worked for an"
+        },
+        {
+          "start": 120.77,
+          "end": 128.229,
+          "text": "accounting firm for about eight months and I really enjoy numbers, so maybe that's exactly"
+        },
+        {
+          "start": 128.229,
+          "end": 135.48,
+          "text": "the reason, I love to solve them. Solving them is so much fun and in my spare time,"
+        },
+        {
+          "start": 135.48,
+          "end": 142.39,
+          "text": "I really like reading and also go out jogging only if the weather allows me too. So that's"
+        },
+        {
+          "start": 142.39,
+          "end": 144.85,
+          "text": "the way you would answer to this question."
+        },
+        {
+          "start": 151.68,
+          "end": 158.459,
+          "text": "The second most popular question that is asked by an interviewer is , What are your strengths?"
+        },
+        {
+          "start": 158.459,
+          "end": 164.97,
+          "text": "Now here the interviewer is looking at how positive, you think about yourself. It's quite"
+        },
+        {
+          "start": 164.97,
+          "end": 171.19,
+          "text": "a general question, there's no right or a wrong answer to it, but if you give out one"
+        },
+        {
+          "start": 171.19,
+          "end": 177.2,
+          "text": "liners such as, Oh I'm a very friendly person, I love being with people and people love being"
+        },
+        {
+          "start": 177.2,
+          "end": 184.16,
+          "text": "with me. That just doesn't sound great for an interview. Isn't it? So what you can say"
+        },
+        {
+          "start": 184.16,
+          "end": 192.47,
+          "text": "is, My strongest trait is attention to detail. I totally believe in planning and execution."
+        },
+        {
+          "start": 192.47,
+          "end": 199.86,
+          "text": "In fact even when I was in college, I used to really organize my week and many people,"
+        },
+        {
+          "start": 199.86,
+          "end": 206.77,
+          "text": "because of my very outgoing nature. Many people have said that I am quite approachable, so"
+        },
+        {
+          "start": 206.77,
+          "end": 209.49,
+          "text": "I believe these are my strengths."
+        },
+        {
+          "start": 216.9,
+          "end": 222.8,
+          "text": "The third most common question that is asked is, So what are your weaknesses? Here for"
+        },
+        {
+          "start": 222.81,
+          "end": 228.459,
+          "text": "this question, you need not be really negative about your self. I have heard people saying,"
+        },
+        {
+          "start": 228.459,
+          "end": 235.62,
+          "text": "well I am a very impatient person or people also say, That I get angry easy. Well, that's"
+        },
+        {
+          "start": 235.62,
+          "end": 242.39,
+          "text": "not the right answer. Maybe that is your weakness, but you need not bring it out. The best answer"
+        },
+        {
+          "start": 242.39,
+          "end": 248.12,
+          "text": "to this, because what the interviewer is looking at is whether you can identify your weakness"
+        },
+        {
+          "start": 248.12,
+          "end": 255.47,
+          "text": "and how you can cover it up. So one of the examples, that you can use to answer this"
+        },
+        {
+          "start": 255.47,
+          "end": 263.76,
+          "text": "question is, I think my weakness is that I am way too detail oriented. I try to accomplish"
+        },
+        {
+          "start": 263.76,
+          "end": 269.24,
+          "text": "everything and I just want everything to be perfect, but then I realize that I'm losing"
+        },
+        {
+          "start": 269.24,
+          "end": 277.04,
+          "text": "out on time, so maybe that makes me submitting these projects pretty late. So I think that"
+        },
+        {
+          "start": 277.04,
+          "end": 282.4,
+          "text": "is one of the weaknesses. So here basically, what you are doing is, you are displaying"
+        },
+        {
+          "start": 282.4,
+          "end": 288.04,
+          "text": "that maybe, you run out of time, but your'e also giving a very positive aspect to it that,"
+        },
+        {
+          "start": 288.04,
+          "end": 293.46,
+          "text": "you are a perfectionists. And that' s exactly what we saw as a strength in the previous"
+        },
+        {
+          "start": 293.46,
+          "end": 298.12,
+          "text": "question too. So I think this is one of the best ways that you can answer to this question."
+        },
+        {
+          "start": 304.76,
+          "end": 310.18,
+          "text": "The next common question that is asked is, Where do you see yourself in five years from"
+        },
+        {
+          "start": 310.18,
+          "end": 316.43,
+          "text": "now or the interviewer might also ask that, What are your long term or your short term"
+        },
+        {
+          "start": 316.43,
+          "end": 324.02,
+          "text": "goals? Now here, Iv'e seen people really struggle to answer this question. Well, maybe, because"
+        },
+        {
+          "start": 324.02,
+          "end": 330.77,
+          "text": "you yourself have no idea, where you would like to be, so usually people end up saying,"
+        },
+        {
+          "start": 330.77,
+          "end": 337.27,
+          "text": "Oh I would like to be the CEO of this company or I would like to own an airline. That doesn't"
+        },
+        {
+          "start": 337.27,
+          "end": 344.07,
+          "text": "sound right, so what a good answer to this question would be, because here the interviewer"
+        },
+        {
+          "start": 344.07,
+          "end": 351.57,
+          "text": "is looking at, how committed you are gonna be to this company? A very clear path with"
+        },
+        {
+          "start": 351.57,
+          "end": 356.99,
+          "text": "commitment, because you know what's the attrition rate these days. So he wants to know, how"
+        },
+        {
+          "start": 356.99,
+          "end": 362.57,
+          "text": "long would you stick to the company? So one of the best answers that you can give, would"
+        },
+        {
+          "start": 362.57,
+          "end": 368.639,
+          "text": "be, Well, five years from now, I think I would like to be in a management position. Till"
+        },
+        {
+          "start": 368.639,
+          "end": 375.38,
+          "text": "then I would like to gain a practical experience and then eventually become a manager. Of course,"
+        },
+        {
+          "start": 375.38,
+          "end": 380.94,
+          "text": "I would like to share and also learn a lot of new things from my team members."
+        },
+        {
+          "start": 388.62,
+          "end": 393.5,
+          "text": "The next most popular question that is asked is, So tell me something about our company"
+        },
+        {
+          "start": 393.5,
+          "end": 399.169,
+          "text": "or what do you know about our company? Now here the interviewer of course has knowledge"
+        },
+        {
+          "start": 399.169,
+          "end": 405.36,
+          "text": "about his own company, Right? That he's working for, but what he is looking at is whether"
+        },
+        {
+          "start": 405.36,
+          "end": 411.03,
+          "text": "you are serious about this job or not? Whether you have just come for one of those random"
+        },
+        {
+          "start": 411.03,
+          "end": 417.49,
+          "text": "interviews? So many people are usually let down, because of the lack of research about"
+        },
+        {
+          "start": 417.49,
+          "end": 424.52,
+          "text": "the company, so what you need to do is research. Go online learn about the positive attributes"
+        },
+        {
+          "start": 424.52,
+          "end": 431.68,
+          "text": "about the company. Learn about their products, their history and etc. So one of the best"
+        },
+        {
+          "start": 431.68,
+          "end": 437.41,
+          "text": "ways that you can answer to this question is, Oh well your company is very well known"
+        },
+        {
+          "start": 437.41,
+          "end": 443.5,
+          "text": "for the customer service and you also won an award for the best service provider in"
+        },
+        {
+          "start": 443.5,
+          "end": 449.58,
+          "text": "the country. And of course, you also have a great clientele, so that's one of the best"
+        },
+        {
+          "start": 449.58,
+          "end": 452.12,
+          "text": "ways that you can answer this question."
+        },
+        {
+          "start": 457.88,
+          "end": 464.38,
+          "text": "Sixth most common question that is asked is, How well do you handle a change? Well, the"
+        },
+        {
+          "start": 464.38,
+          "end": 470.69,
+          "text": "philosophy behind this question is to know, would you be able to cope up with a change?"
+        },
+        {
+          "start": 470.69,
+          "end": 477.59,
+          "text": "Because usually companies definitely come up with different strategies, employees come"
+        },
+        {
+          "start": 477.59,
+          "end": 483.71,
+          "text": "and go, so would you be able to handle that? People usually end up saying, Oh of course,"
+        },
+        {
+          "start": 483.71,
+          "end": 489.6,
+          "text": "I am great at handling a change. Well, trust me the interviewer would not be impressed"
+        },
+        {
+          "start": 489.6,
+          "end": 497.699,
+          "text": "with this answer. How you can answer to this question with an example, would be. Well,"
+        },
+        {
+          "start": 497.699,
+          "end": 503.449,
+          "text": "of course I can handle a change, because in my previous company, one of our bosses, one"
+        },
+        {
+          "start": 503.449,
+          "end": 508.96,
+          "text": "of our immediate bosses had to quit and there was this new boss, who came in and he had"
+        },
+        {
+          "start": 508.96,
+          "end": 516.26,
+          "text": "completely changed our strategy of a project. So of course, I'm very flexible and hardworking"
+        },
+        {
+          "start": 516.26,
+          "end": 524.229,
+          "text": "too, so we managed it with our team efforts and definitely the results were pretty good."
+        },
+        {
+          "start": 524.229,
+          "end": 527.229,
+          "text": "So this is the way that you could answer to this question."
+        },
+        {
+          "start": 533.92,
+          "end": 540.27,
+          "text": "The next common question that is asked is, How well do you work under pressure? Now the"
+        },
+        {
+          "start": 540.27,
+          "end": 546.68,
+          "text": "reason behind this question is the employer or the interviewer wants to know that do you"
+        },
+        {
+          "start": 546.68,
+          "end": 552.39,
+          "text": "get really stressed out? Do you get really panicked under pressure? Because these days"
+        },
+        {
+          "start": 552.39,
+          "end": 559.0,
+          "text": "companies, of course expect you to take more and more responsibility and of course a greater"
+        },
+        {
+          "start": 559.0,
+          "end": 567.25,
+          "text": "work load. So the best way to answer this question is, well definitely working under"
+        },
+        {
+          "start": 567.25,
+          "end": 573.18,
+          "text": "pressure or without pressure works just the same for me. In fact in one of the companies"
+        },
+        {
+          "start": 573.18,
+          "end": 580.35,
+          "text": "that I was working, there was a project that was given to us, which had to be completed"
+        },
+        {
+          "start": 580.35,
+          "end": 587.92,
+          "text": "in four days. Which usually takes ten days and the whole team is like so stressed out,"
+        },
+        {
+          "start": 587.92,
+          "end": 593.41,
+          "text": "they panicked and they just didn't know what to do, but then I insured that they settled"
+        },
+        {
+          "start": 593.41,
+          "end": 600.779,
+          "text": "down . We prioritized our work and in fact in a very organized manner, we completed the"
+        },
+        {
+          "start": 600.779,
+          "end": 607.04,
+          "text": "project. Of course we also worked late nights, but that definitely helped to submit our project"
+        },
+        {
+          "start": 607.04,
+          "end": 613.49,
+          "text": "in four days. So I think working under pressure is not too bad for me. So this is one of the"
+        },
+        {
+          "start": 613.49,
+          "end": 616.19,
+          "text": "best ways that you can answer to this question."
+        },
+        {
+          "start": 623.08,
+          "end": 630.2,
+          "text": "The last common question that is asked is, How do you handle important decisions? Now"
+        },
+        {
+          "start": 630.2,
+          "end": 637.24,
+          "text": "the reason behind this question is usually, If someone or the interviewer is hiring the"
+        },
+        {
+          "start": 637.24,
+          "end": 645.25,
+          "text": "person or hiring you for a management position or for a lead position. He wants to know that"
+        },
+        {
+          "start": 645.25,
+          "end": 650.39,
+          "text": "someday when you have to handle a very important, a very critical decision. How would you do"
+        },
+        {
+          "start": 650.39,
+          "end": 657.08,
+          "text": "that? So many people end up saying, You know what I really haven't come across, I really"
+        },
+        {
+          "start": 657.08,
+          "end": 663.769,
+          "text": "haven't dealt with such difficult situations. That's not the right answer you would say,"
+        },
+        {
+          "start": 663.769,
+          "end": 670.7,
+          "text": "One of the best answers that I can help you with is, You can say, Handling decisions is"
+        },
+        {
+          "start": 670.7,
+          "end": 676.97,
+          "text": "definitely considered to be a little difficult, but I am sure I can do it, because my experience."
+        },
+        {
+          "start": 676.97,
+          "end": 684.99,
+          "text": "I would rely on my experience, I would also weigh on the pros and cons. Of course, I would"
+        },
+        {
+          "start": 684.99,
+          "end": 690.47,
+          "text": "also take some advice from my team members and I'm sure that would help me to come on"
+        },
+        {
+          "start": 690.47,
+          "end": 696.11,
+          "text": "a decision. We will also look at the consequences of the decision."
+        },
+        {
+          "start": 696.11,
+          "end": 699.25,
+          "text": "So definitely I can go ahead and make decisions."
+        },
+        {
+          "start": 701.1,
+          "end": 705.92,
+          "text": "So that brings me to the end of this lesson. I hope all of these questions"
+        },
+        {
+          "start": 705.93,
+          "end": 712.769,
+          "text": "and answers are helpful for your interview. And if you are going for an interview. Wish"
+        },
+        {
+          "start": 712.769,
+          "end": 718.5,
+          "text": "you all the very best. Do well and I will see you soon in the next lesson. Take care."
+        },
+        {
+          "start": 718.5,
+          "end": 719.15,
+          "text": "Thank you."
+        }
+      ]
+    },
+    {
+      "id": "yt-09R8_2nJtjg",
+      "youtubeId": "09R8_2nJtjg",
+      "url": "https://www.youtube.com/watch?v=09R8_2nJtjg",
+      "title": "Maroon 5 - Sugar (Official Music Video)",
+      "channel": "Maroon5VEVO",
+      "topic": "Music",
+      "durationSeconds": 286,
+      "language": "en",
+      "segments": [
+        {
+          "start": 0.389,
+          "end": 5.389,
+          "text": "(birds chirping) (church bells ringing)"
+        },
+        {
+          "start": 9.738,
+          "end": 10.571,
+          "text": "(engine revving)"
+        },
+        {
+          "start": 10.571,
+          "end": 12.39,
+          "text": "- It's December 6, 2014."
+        },
+        {
+          "start": 12.39,
+          "end": 15.57,
+          "text": "We're gonna drive LA and hit every wedding we possibly can."
+        },
+        {
+          "start": 15.57,
+          "end": 17.437,
+          "text": "It's gonna be awesome and we're late."
+        },
+        {
+          "start": 17.437,
+          "end": 18.525,
+          "text": "(engine revving) (tyres squealing)"
+        },
+        {
+          "start": 18.525,
+          "end": 19.685,
+          "text": "Let me get your door for you."
+        },
+        {
+          "start": 19.685,
+          "end": 21.764,
+          "text": "- Thanks, man."
+        },
+        {
+          "start": 21.764,
+          "end": 23.013,
+          "text": "(engine revving)"
+        },
+        {
+          "start": 23.013,
+          "end": 24.93,
+          "text": "- Woohoo! - Let's do it!"
+        },
+        {
+          "start": 26.736,
+          "end": 29.319,
+          "text": "(upbeat music)"
+        },
+        {
+          "start": 32.013,
+          "end": 35.846,
+          "text": "(people indistinctly talking)"
+        },
+        {
+          "start": 42.97,
+          "end": 44.95,
+          "text": "♪ I'm hurting, baby ♪"
+        },
+        {
+          "start": 44.95,
+          "end": 46.939,
+          "text": "♪ I'm broken down ♪"
+        },
+        {
+          "start": 46.939,
+          "end": 48.903,
+          "text": "♪ I need your loving, loving ♪"
+        },
+        {
+          "start": 48.903,
+          "end": 50.981,
+          "text": "♪ I need it now ♪"
+        },
+        {
+          "start": 50.981,
+          "end": 52.903,
+          "text": "♪ When I'm without you ♪"
+        },
+        {
+          "start": 52.903,
+          "end": 54.941,
+          "text": "♪ I'm something weak ♪"
+        },
+        {
+          "start": 54.941,
+          "end": 56.889,
+          "text": "♪ You got me begging, begging ♪"
+        },
+        {
+          "start": 56.889,
+          "end": 58.73,
+          "text": "♪ I'm on my knees ♪"
+        },
+        {
+          "start": 58.73,
+          "end": 60.919,
+          "text": "♪ I don't wanna be needing your love ♪"
+        },
+        {
+          "start": 60.919,
+          "end": 62.902,
+          "text": "♪ I just wanna be deep in your love ♪"
+        },
+        {
+          "start": 62.902,
+          "end": 66.922,
+          "text": "♪ And it's killing me when you're away, ooh, baby ♪"
+        },
+        {
+          "start": 66.922,
+          "end": 68.892,
+          "text": "♪ 'Cause I really don't care where you are ♪"
+        },
+        {
+          "start": 68.892,
+          "end": 70.869,
+          "text": "♪ I just wanna be there where you are ♪"
+        },
+        {
+          "start": 70.869,
+          "end": 73.943,
+          "text": "♪ And I gotta get one little taste ♪"
+        },
+        {
+          "start": 73.943,
+          "end": 75.981,
+          "text": "♪ Your sugar ♪"
+        },
+        {
+          "start": 75.981,
+          "end": 77.942,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 77.942,
+          "end": 82.011,
+          "text": "♪ Won't you come and put it down on me ♪"
+        },
+        {
+          "start": 82.011,
+          "end": 85.863,
+          "text": "♪ I'm right here 'cause I need ♪"
+        },
+        {
+          "start": 85.863,
+          "end": 89.962,
+          "text": "♪ Little love, a little sympathy ♪"
+        },
+        {
+          "start": 89.962,
+          "end": 92.362,
+          "text": "♪ Yeah, you show me good loving ♪"
+        },
+        {
+          "start": 92.362,
+          "end": 94.44,
+          "text": "♪ Make it alright ♪"
+        },
+        {
+          "start": 94.44,
+          "end": 97.979,
+          "text": "♪ Need a little sweetness in my life ♪"
+        },
+        {
+          "start": 97.979,
+          "end": 100.009,
+          "text": "♪ Your sugar ♪"
+        },
+        {
+          "start": 100.009,
+          "end": 101.978,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 101.978,
+          "end": 106.86,
+          "text": "♪ Won't you come and put it down on me ♪"
+        },
+        {
+          "start": 106.86,
+          "end": 108.921,
+          "text": "♪ My broken pieces ♪"
+        },
+        {
+          "start": 108.921,
+          "end": 110.938,
+          "text": "♪ You pick them up ♪"
+        },
+        {
+          "start": 110.938,
+          "end": 112.809,
+          "text": "♪ Don't leave me hanging, hanging ♪"
+        },
+        {
+          "start": 112.809,
+          "end": 114.842,
+          "text": "♪ Come give me some ♪"
+        },
+        {
+          "start": 114.842,
+          "end": 116.441,
+          "text": "♪ When I'm without ya ♪"
+        },
+        {
+          "start": 116.441,
+          "end": 118.949,
+          "text": "♪ I'm so insecure ♪"
+        },
+        {
+          "start": 118.949,
+          "end": 120.841,
+          "text": "♪ You are the one thing, one thing ♪"
+        },
+        {
+          "start": 120.841,
+          "end": 122.942,
+          "text": "♪ I'm living for ♪"
+        },
+        {
+          "start": 122.942,
+          "end": 124.94,
+          "text": "♪ I don't wanna be needing your love ♪"
+        },
+        {
+          "start": 124.94,
+          "end": 126.841,
+          "text": "♪ I just wanna be deep in your love ♪"
+        },
+        {
+          "start": 126.841,
+          "end": 130.901,
+          "text": "♪ And it's killing me when you're away, ooh, baby ♪"
+        },
+        {
+          "start": 130.901,
+          "end": 132.892,
+          "text": "♪ 'Cause I really don't care where you are ♪"
+        },
+        {
+          "start": 132.892,
+          "end": 134.892,
+          "text": "♪ I just wanna be there where you are ♪"
+        },
+        {
+          "start": 134.892,
+          "end": 138.021,
+          "text": "♪ And I gotta get one little taste ♪"
+        },
+        {
+          "start": 138.021,
+          "end": 140.201,
+          "text": "♪ Your sugar ♪"
+        },
+        {
+          "start": 140.201,
+          "end": 141.96,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 141.96,
+          "end": 145.98,
+          "text": "♪ Won't you come and put it down on me ♪"
+        },
+        {
+          "start": 145.98,
+          "end": 147.98,
+          "text": "♪ I'm right here ♪"
+        },
+        {
+          "start": 147.98,
+          "end": 149.991,
+          "text": "♪ 'Cause I need ♪"
+        },
+        {
+          "start": 149.991,
+          "end": 153.941,
+          "text": "♪ Little love, a little sympathy ♪"
+        },
+        {
+          "start": 153.941,
+          "end": 156.362,
+          "text": "♪ Yeah, you show me good loving ♪"
+        },
+        {
+          "start": 156.362,
+          "end": 158.423,
+          "text": "♪ Make it alright ♪"
+        },
+        {
+          "start": 158.423,
+          "end": 161.961,
+          "text": "♪ Need a little sweetness in my life ♪"
+        },
+        {
+          "start": 161.961,
+          "end": 163.099,
+          "text": "♪ Your sugar ♪"
+        },
+        {
+          "start": 163.099,
+          "end": 163.979,
+          "text": "♪ Sugar ♪"
+        },
+        {
+          "start": 163.979,
+          "end": 166.009,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 166.009,
+          "end": 170.869,
+          "text": "♪ Won't you come and put it down on me, yeah ♪"
+        },
+        {
+          "start": 170.869,
+          "end": 172.822,
+          "text": "♪ I want that red velvet ♪"
+        },
+        {
+          "start": 172.822,
+          "end": 174.839,
+          "text": "♪ I want that sugar sweet ♪"
+        },
+        {
+          "start": 174.839,
+          "end": 178.871,
+          "text": "♪ Don't let nobody touch it unless that somebody's me ♪"
+        },
+        {
+          "start": 178.871,
+          "end": 180.871,
+          "text": "♪ I gotta be your man ♪"
+        },
+        {
+          "start": 180.871,
+          "end": 182.87,
+          "text": "♪ There ain't no other way ♪"
+        },
+        {
+          "start": 182.87,
+          "end": 187.143,
+          "text": "♪ 'Cause girl you're hotter than a southern California day ♪"
+        },
+        {
+          "start": 187.143,
+          "end": 188.942,
+          "text": "♪ I don't wanna play no games ♪"
+        },
+        {
+          "start": 188.942,
+          "end": 190.89,
+          "text": "♪ You don't gotta be afraid ♪"
+        },
+        {
+          "start": 190.89,
+          "end": 192.362,
+          "text": "♪ Don't give me all that shy shit ♪"
+        },
+        {
+          "start": 192.362,
+          "end": 193.671,
+          "text": "♪ No make-up on ♪"
+        },
+        {
+          "start": 193.671,
+          "end": 195.781,
+          "text": "♪ That's my sugar ♪"
+        },
+        {
+          "start": 195.781,
+          "end": 197.899,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 197.899,
+          "end": 201.928,
+          "text": "♪ Won't you come and put it down on me ♪"
+        },
+        {
+          "start": 201.928,
+          "end": 203.977,
+          "text": "♪ I'm right here, right here ♪"
+        },
+        {
+          "start": 203.977,
+          "end": 206.028,
+          "text": "♪ 'Cause I need, 'cause I need ♪"
+        },
+        {
+          "start": 206.028,
+          "end": 209.356,
+          "text": "♪ Little love, a little sympathy ♪"
+        },
+        {
+          "start": 209.356,
+          "end": 212.249,
+          "text": "♪ So, baby, yeah you show me good loving ♪"
+        },
+        {
+          "start": 212.249,
+          "end": 214.327,
+          "text": "♪ Make it alright ♪"
+        },
+        {
+          "start": 214.327,
+          "end": 217.926,
+          "text": "♪ Need a little sweetness in my life ♪"
+        },
+        {
+          "start": 217.926,
+          "end": 219.079,
+          "text": "♪ Your sugar ♪"
+        },
+        {
+          "start": 219.079,
+          "end": 220.007,
+          "text": "♪ Sugar ♪"
+        },
+        {
+          "start": 220.007,
+          "end": 221.948,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 221.948,
+          "end": 225.479,
+          "text": "♪ Won't you come and put it down on me ♪"
+        },
+        {
+          "start": 225.479,
+          "end": 226.312,
+          "text": "♪ Down on me ♪"
+        },
+        {
+          "start": 226.312,
+          "end": 228.189,
+          "text": "♪ Sugar ♪"
+        },
+        {
+          "start": 228.189,
+          "end": 229.96,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 229.96,
+          "end": 232.921,
+          "text": "♪ Won't you come and put it down on me ♪"
+        },
+        {
+          "start": 232.921,
+          "end": 234.201,
+          "text": "♪ Down on me ♪"
+        },
+        {
+          "start": 234.201,
+          "end": 237.998,
+          "text": "♪ I'm right here 'cause I need ♪"
+        },
+        {
+          "start": 237.998,
+          "end": 240.839,
+          "text": "♪ Little love, a little sympathy ♪"
+        },
+        {
+          "start": 240.839,
+          "end": 244.316,
+          "text": "♪ Yeah, you show me good loving ♪"
+        },
+        {
+          "start": 244.316,
+          "end": 246.347,
+          "text": "♪ Make it alright ♪"
+        },
+        {
+          "start": 246.347,
+          "end": 249.949,
+          "text": "♪ Need a little sweetness in my life ♪"
+        },
+        {
+          "start": 249.949,
+          "end": 251.047,
+          "text": "♪ Your sugar ♪"
+        },
+        {
+          "start": 251.047,
+          "end": 251.929,
+          "text": "♪ Sugar ♪"
+        },
+        {
+          "start": 251.929,
+          "end": 253.897,
+          "text": "♪ Yes, please ♪"
+        },
+        {
+          "start": 253.897,
+          "end": 257.0,
+          "text": "♪ Won't you come and put it down on me ♪"
+        },
+        {
+          "start": 257.0,
+          "end": 260.12,
+          "text": "♪ Down on me, down on me ♪"
+        },
+        {
+          "start": 260.12,
+          "end": 261.74,
+          "text": "♪ Woo ♪"
+        },
+        {
+          "start": 261.74,
+          "end": 264.323,
+          "text": "(upbeat music)"
+        },
+        {
+          "start": 266.119,
+          "end": 268.952,
+          "text": "(people cheering)"
+        },
+        {
+          "start": 279.462,
+          "end": 280.66,
+          "text": "- Good night, guys, thank you so much."
+        },
+        {
+          "start": 280.66,
+          "end": 283.978,
+          "text": "This was the coolest thing ever, ever, ever, ever."
+        },
+        {
+          "start": 283.978,
+          "end": 286.811,
+          "text": "(people cheering)"
+        }
+      ]
     }
   ]
 }

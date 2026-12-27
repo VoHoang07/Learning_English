@@ -38,22 +38,36 @@
     return ensureApi().then(function (YT) {
       if (!YT) return null;
       return new Promise(function (resolve) {
-        Player.yt = new YT.Player(containerId, {
-          width: "100%",
-          height: "100%",
-          playerVars: {
-            playsinline: 1,
-            rel: 0,
-            modestbranding: 1
-          },
-          events: {
-            onReady: function () {
-              Player.ready = true;
-              resolve(Player.yt);
+        try {
+          Player.yt = new YT.Player(containerId, {
+            width: "100%",
+            height: "100%",
+            host: "https://www.youtube-nocookie.com",
+            playerVars: {
+              playsinline: 1,
+              rel: 0,
+              modestbranding: 1,
+              enablejsapi: 1,
+              origin: global.location.origin
             },
-            onError: function () { resolve(null); }
-          }
-        });
+            events: {
+              onReady: function () {
+                Player.ready = true;
+                resolve(Player.yt);
+              },
+              onError: function (e) {
+                // Lỗi 101 / 150: Video bị chủ sở hữu chặn phát nhúng trên website khác
+                console.warn("[Player] YouTube error code:", e && e.data);
+                var fb = document.getElementById("playerFallback");
+                if (fb) fb.classList.remove("hidden");
+                resolve(null);
+              }
+            }
+          });
+        } catch (err) {
+          console.error("[Player] init error:", err);
+          resolve(null);
+        }
       });
     });
   }

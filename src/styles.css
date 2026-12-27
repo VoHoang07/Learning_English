@@ -128,10 +128,70 @@ kbd {
 .scene-header-strip.srs-strip .scene-countdown { color: #7c3aed; }
 .scene-header-strip.shadow-strip .scene-countdown { color: var(--ok); }
 
-/* ---------- Layout & Scenes ---------- */
+/* ---------- Layout & Scenes (Gói gọn 1 Viewport MacBook) ---------- */
 .layout-container { width: 100%; }
 .scene-view { width: 100%; }
-.scene-1 { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+
+.lesson-picker-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; }
+.lesson-dropdown {
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px;
+  background: #fff; font-size: 12.5px; font-weight: 600; color: var(--ink);
+  max-width: 280px; text-overflow: ellipsis;
+}
+.topic-dropdown {
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px;
+  background: #fff; font-size: 12px; color: var(--muted);
+}
+
+.scene-1 {
+  display: grid; grid-template-columns: 52% 48%; gap: 14px; align-items: stretch;
+  height: calc(100vh - 165px); min-height: 520px;
+}
+.stage-left { display: flex; flex-direction: column; overflow: hidden; padding: 12px; }
+.stage-left .player-wrap {
+  width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 300px);
+  background: #000; border-radius: 10px; overflow: hidden;
+}
+.compact-controls { margin: 8px 0 6px; gap: 6px; }
+.compact-toggle { font-size: 12px; }
+.compact-subtitle { padding: 8px 10px; margin-top: auto; }
+.compact-subtitle .subtitle-actions { gap: 6px; }
+
+/* ---------- Cột Phải: MÀN HÌNH CHỮ CHẠY (Transcript Stream) ---------- */
+.transcript-stream-panel {
+  display: flex; flex-direction: column; overflow: hidden; padding: 12px;
+}
+.stream-head-title h2 { margin: 0; font-size: 14px; }
+.transcript-stream-box {
+  flex: 1; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column;
+  gap: 6px; margin-top: 6px; user-select: text;
+}
+.transcript-stream-box::-webkit-scrollbar { width: 6px; }
+.transcript-stream-box::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+.stream-line {
+  display: flex; align-items: baseline; gap: 10px; padding: 8px 10px;
+  border-radius: 8px; border-left: 3px solid transparent; cursor: pointer;
+  transition: all .15s ease; background: #fff; border: 1px solid #f1f5f9;
+}
+.stream-line:hover { background: #f8fafc; border-color: #e2e8f0; }
+.stream-line.active {
+  background: #eff6ff; border-color: #bfdbfe; border-left: 3px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+}
+.stream-time {
+  font-size: 11px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums;
+  flex-shrink: 0; font-family: ui-monospace, SFMono-Regular, monospace;
+}
+.stream-line.active .stream-time { color: var(--accent); }
+.stream-text {
+  font-size: 15px; line-height: 1.45; color: var(--ink); flex: 1;
+}
+.stream-line.active .stream-text { font-weight: 650; color: #1e3a8a; }
+.stream-text mark { background: #fef08a; border-radius: 3px; padding: 0 3px; font-weight: 700; }
+.stream-text::selection, .stream-text *::selection { background: #7dd3fc; color: #0369a1; }
+.stream-trans { font-size: 13px; color: #475569; margin-top: 3px; font-style: italic; }
+
 .scene-2 { max-width: 1050px; margin: 0 auto; }
 .scene-3 { max-width: 900px; margin: 0 auto; }
 .srs-scene-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }

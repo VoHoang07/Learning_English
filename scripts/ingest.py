@@ -34,19 +34,39 @@ def run(cmd):
 
 
 def get_metadata(url):
-    out = run([
-        "yt-dlp", "--skip-download", "--print-json", "--", url,
-    ])
-    return json.loads(out)
+    import urllib.request
+    # Thử oEmbed chính thức của YouTube trước (nhanh, nhẹ, không bao giờ bị chặn IP/SABR)
+    try:
+        oe_url = f"https://www.youtube.com/oembed?url={url}&format=json"
+        req = urllib.request.Request(oe_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.loads(r.read().decode())
+            return {
+                "title": data.get("title", ""),
+                "channel": data.get("author_name", ""),
+                "duration": 0
+            }
+    except Exception as e:
+        print(f"[warn] oEmbed lỗi ({e}), thử yt-dlp...")
+
+    try:
+        out = run(["yt-dlp", "--skip-download", "--print-json", "--", url])
+        return json.loads(out)
+    except Exception as e:
+        print(f"[warn] yt-dlp lỗi ({e}), dùng fallback rỗng")
+        return {}
 
 
 def list_subs(url):
     """Trả về (manual_langs, auto_langs) từ yt-dlp --list-subs."""
-    p = subprocess.run(
-        ["yt-dlp", "--ignore-config", "--list-subs", "--", url],
-        capture_output=True, text=True,
-    )
-    text = (p.stdout or "") + (p.stderr or "")
+    try:
+        p = subprocess.run(
+            ["yt-dlp", "--ignore-config", "--list-subs", "--", url],
+            capture_output=True, text=True, timeout=15
+        )
+        text = (p.stdout or "") + (p.stderr or "")
+    except Exception:
+        return [], []
     manual, auto = [], []
     # yt-dlp in 2 mục: "[info] ... subtitles for the video:" / "automatic captions".
     # Định dạng mỗi dòng: "<lang> <formats...>" — lang là token đầu, và chỉ lấy khi

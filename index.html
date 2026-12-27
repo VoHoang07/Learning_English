@@ -66,59 +66,69 @@
   </div>
 
   <main class="layout-container">
-    <!-- SCENE 1: NGHE & NHẶT CHUNK (Chỉ có Player + Subtitle + Thư viện) -->
+    <!-- SCENE 1: NGHE & NHẶT CHUNK (Layout 2 cột ngang: Video bên trái + Chữ chạy bên phải) -->
     <section id="scene1" class="scene-view scene-1">
-      <aside class="panel library">
-        <div class="panel-head">
-          <h2>Thư viện bài</h2>
-          <select id="topicFilter" aria-label="Lọc chủ đề">
-            <option value="all">Tất cả chủ đề</option>
-            <option value="SWE">SWE</option>
-            <option value="Mock Interview">Mock Interview</option>
-            <option value="E-commerce">E-commerce</option>
-            <option value="Music">Music (Bài hát)</option>
-          </select>
-        </div>
-        <div id="lessonList" class="lesson-list"></div>
-        <p class="hint">Dữ liệu: <code>data/lessons.json</code>. Máy phụ tự động đồng bộ mỗi 6 giờ.</p>
-      </aside>
-
-      <section class="panel stage">
+      <!-- Cột Trái: Video Player & Điều khiển -->
+      <div class="panel stage-left">
         <div class="scene-header-strip">
-          <span class="scene-tag">SCENE 1 · CHỈ NGHE VÀ BÔI ĐEN LƯU CHUNK (ẤN S)</span>
+          <div class="lesson-picker-row">
+            <span class="scene-tag">SCENE 1 · VIDEO</span>
+            <select id="lessonSelectDropdown" class="lesson-dropdown" aria-label="Chọn bài nhanh"></select>
+            <select id="topicFilter" class="topic-dropdown" aria-label="Lọc chủ đề">
+              <option value="all">Tất cả chủ đề</option>
+              <option value="SWE">SWE</option>
+              <option value="Mock Interview">Mock Interview</option>
+              <option value="Music">Music (Bài hát)</option>
+            </select>
+          </div>
           <span id="scene1TimerDisplay" class="scene-countdown">15:00</span>
         </div>
+
         <div class="player-wrap">
           <div id="player"></div>
           <div id="playerFallback" class="player-fallback hidden">
-            <p>Không nhúng được video (mạng/adblock?).</p>
+            <p>Video bị chặn phát nhúng trên domain này.</p>
             <a id="openYoutube" href="#" target="_blank" rel="noopener">Mở trên YouTube ↗</a>
           </div>
         </div>
 
-        <div class="controls">
-          <button id="playBtn" class="btn primary" type="button">▶ Phát / Tạm dừng <kbd>Space</kbd></button>
-          <button id="prevBtn" class="btn" type="button">← Câu trước</button>
-          <button id="nextBtn" class="btn" type="button">Câu sau →</button>
+        <div class="controls compact-controls">
+          <button id="playBtn" class="btn primary small" type="button">▶ Phát / Tạm dừng <kbd>Space</kbd></button>
+          <button id="prevBtn" class="btn small" type="button">← Câu trước</button>
+          <button id="nextBtn" class="btn small" type="button">Câu sau →</button>
           <div class="rate-group" role="group" aria-label="Tốc độ phát">
-            <button class="btn rate" type="button" data-rate="0.8">0.8x</button>
-            <button class="btn rate active" type="button" data-rate="1">1.0x</button>
-            <button class="btn rate" type="button" data-rate="1.25">1.25x</button>
+            <button class="btn rate small" type="button" data-rate="0.8">0.8x</button>
+            <button class="btn rate active small" type="button" data-rate="1">1.0x</button>
+            <button class="btn rate small" type="button" data-rate="1.25">1.25x</button>
           </div>
-          <label class="toggle"><input id="loopToggle" type="checkbox" /> A-B Loop <kbd>R</kbd></label>
+          <label class="toggle compact-toggle"><input id="loopToggle" type="checkbox" /> A-B Loop <kbd>R</kbd></label>
         </div>
 
-        <div id="captionBox" class="subtitle">
-          <p id="captionText" class="caption-text">Chọn một bài ở thư viện để bắt đầu.</p>
-          <p id="captionTrans" class="caption-trans hidden"></p>
+        <!-- Thanh phụ đề câu hiện tại (thu gọn làm thanh nhắc nhở) -->
+        <div id="captionBox" class="subtitle compact-subtitle">
           <div class="subtitle-actions">
-            <button id="showEnBtn" class="btn small" type="button">Hiện phụ đề Anh (highlight chunk) <kbd>V</kbd></button>
-            <button id="showViBtn" class="btn small" type="button">Dịch sang tiếng Việt (chỉ khi bấm)</button>
-            <button id="saveSelectionBtn" class="btn small primary" type="button" title="Bôi đen cụm từ rồi bấm nút này hoặc ấn S">➕ Lưu cụm đang bôi đen <kbd>S</kbd></button>
-            <span id="chunkHint" class="hint inline">Bôi đen cụm từ rồi ấn <kbd>S</kbd> để đưa vào SRS.</span>
+            <button id="showEnBtn" class="btn small" type="button">Hiện/Ẩn phụ đề <kbd>V</kbd></button>
+            <button id="showViBtn" class="btn small" type="button">Dịch câu đang phát</button>
+            <button id="saveSelectionBtn" class="btn small primary" type="button">➕ Lưu cụm đang bôi đen <kbd>S</kbd></button>
+            <span id="chunkHint" class="hint inline">Bôi đen từ bên màn chữ chạy rồi ấn S.</span>
           </div>
+          <p id="captionTrans" class="caption-trans hidden"></p>
         </div>
-      </section>
+      </div>
+
+      <!-- Cột Phải: MÀN HÌNH CHỮ CHẠY KẾ BÊN VIDEO (Interactive Transcript Stream) -->
+      <div class="panel stage-right transcript-stream-panel">
+        <div class="panel-head">
+          <div class="stream-head-title">
+            <h2>📜 Lời thoại &amp; Nhặt Chunks</h2>
+            <span class="hint inline">Chữ tự chạy theo video · Bôi đen + ấn S để lưu</span>
+          </div>
+          <span id="streamCounter" class="badge">0 câu</span>
+        </div>
+        <div id="transcriptStream" class="transcript-stream-box" tabindex="0">
+          <p class="hint">Đang tải transcript...</p>
+        </div>
+      </div>
     </section>
 
     <!-- SCENE 2: ÔN PHẢN XẠ SRS (Khoá hoàn toàn video để không xao nhãng) -->
