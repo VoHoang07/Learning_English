@@ -316,6 +316,24 @@
     }
   }
 
+  function setLoop(on) {
+    Player.loop = !!on;
+  }
+
+  function nextSegment() {
+    var segs = Player.segments;
+    if (!segs || !segs.length) return;
+    var n = Math.min(segs.length - 1, (Player.currentIndex >= 0 ? Player.currentIndex : 0) + 1);
+    seekToSegment(n);
+  }
+
+  function prevSegment() {
+    var segs = Player.segments;
+    if (!segs || !segs.length) return;
+    var p = Math.max(0, (Player.currentIndex >= 0 ? Player.currentIndex : 0) - 1);
+    seekToSegment(p);
+  }
+
   var _snippetTimer = null;
   function playSnippet(youtubeId, start, end) {
     if (!Player.yt || !Player.ready) return;
