@@ -12,6 +12,8 @@ var state = {
   currentLesson: null,
   currentSegment: null,
   currentIndex: -1,
+  renderedSegmentIndex: -2, // Tránh re-render DOM liên tục khi câu không đổi (giữ vùng bôi đen chuột)
+  lastSelectedText: "",     // Lưu vùng text vừa bôi đen chống mất selection khi chuyển focus
   subtitleLevel: 0, // 0 ẩn | 1 hiện Anh + highlight chunk đã lưu | 2 hiện Việt (chỉ khi bấm)
   cards: [],
   reviewQueue: [],
@@ -151,7 +153,7 @@ function savedChunksSet() {
   return set;
 }
 
-function renderCaption() {
+function renderCaption(force) {
   var seg = state.currentSegment;
   var box = $("captionText");
   var trans = $("captionTrans");
@@ -160,8 +162,15 @@ function renderCaption() {
   if (!seg) {
     box.textContent = state.currentLesson ? "Bấm Phát để bắt đầu nghe." : "Chọn một bài ở thư viện để bắt đầu.";
     box.className = "caption-text hidden-text";
+    state.renderedSegmentIndex = -1;
     return;
   }
+
+  // Nếu câu không đổi và không bắt buộc force render thì không ghi đè innerHTML để giữ nguyên bôi đen chuột!
+  if (!force && state.renderedSegmentIndex === state.currentIndex) {
+    return;
+  }
+  state.renderedSegmentIndex = state.currentIndex;
 
   if (state.subtitleLevel === 0) {
     box.textContent = seg.text;
@@ -194,20 +203,33 @@ function renderCaption() {
 
 function cleanChunkText(text) {
   if (!text) return "";
-  // Bỏ dấu câu bao ngoài [ ] ( ) " ' , . ! ? nhưng giữ dấu nối giữa từ như stand-up
+  // Bỏ dấu câu bao ngoài [ ] ( ) " ' , . ! ? và ký tự nốt nhạc ♪ nhưng giữ dấu nối giữa từ
   return text.trim()
-    .replace(/^[\s"'“”‘’.,!?;:()[\]{}—–-]+/, "")
-    .replace(/[\s"'“”‘’.,!?;:()[\]{}—–-]+$/, "")
+    .replace(/^[\s"'“”‘’.,!?;:()[\]{}—–♪-]+/, "")
+    .replace(/[\s"'“”‘’.,!?;:()[\]{}—–♪-]+$/, "")
     .replace(/\s+/g, " ");
 }
 
-function saveSelectedTextAsChunk() {
+function updateLastSelection() {
   var sel = window.getSelection ? window.getSelection() : null;
-  var rawText = sel ? sel.toString() : "";
+  var str = sel ? sel.toString().trim() : "";
+  if (str) {
+    state.lastSelectedText = str;
+    var cleaned = cleanChunkText(str);
+    if (cleaned) {
+      $("chunkHint").textContent = "Đã chọn: \"" + cleaned + "\" — ấn phím S hoặc bấm nút ➕ Lưu.";
+    }
+  }
+}
+
+function saveSelectedTextAsChunk() {
+  // Lấy từ selection hiện tại hoặc từ vùng vừa bôi đen trước đó
+  var sel = window.getSelection ? window.getSelection() : null;
+  var rawText = (sel && sel.toString().trim()) || state.lastSelectedText || "";
   var chunk = cleanChunkText(rawText);
 
   if (!chunk) {
-    $("chunkHint").textContent = "Hãy dùng chuột bôi đen từ/cụm trong phụ đề rồi ấn phím S.";
+    $("chunkHint").textContent = "Hãy dùng chuột bôi đen từ/cụm trong phụ đề rồi ấn phím S (hoặc bấm nút ➕ Lưu).";
     return;
   }
   // Giới hạn hợp lý: không lưu cả đoạn văn quá 15 từ vào SRS làm chunk
@@ -240,7 +262,7 @@ function addChunk(chunk, seg) {
     setPhase("chunks");
     state.isAnswerRevealed = false;
     refreshSrsUI();
-    renderCaption();
+    renderCaption(true);
     $("chunkHint").textContent = "Đã lưu \"" + chunk + "\" vào SRS (kèm đoạn nhạc/audio gốc)";
   });
 }
@@ -512,13 +534,22 @@ function bindControls() {
   $("showEnBtn").addEventListener("click", function () {
     state.subtitleLevel = Math.max(1, state.subtitleLevel);
     setPhase("chunks");
-    renderCaption();
+    renderCaption(true);
   });
   $("showViBtn").addEventListener("click", function () {
     state.subtitleLevel = 2;
     setPhase("chunks");
-    renderCaption();
+    renderCaption(true);
   });
+
+  // Nút bấm trực tiếp lưu cụm đang bôi đen
+  $("saveSelectionBtn").addEventListener("click", function () {
+    saveSelectedTextAsChunk();
+  });
+
+  // Lắng nghe sự kiện bôi đen chuột để bắt ngay text mà không sợ bị trôi
+  document.addEventListener("mouseup", updateLastSelection);
+  document.addEventListener("selectionchange", updateLastSelection);
 
   // Nút lật thẻ flashcard SRS
   $("revealBtn").addEventListener("click", function () {
@@ -565,11 +596,11 @@ function bindControls() {
     if (e.code === "Space") {
       e.preventDefault();
       window.Player.togglePlay();
-    } else if (e.key === "s" || e.key === "S") {
-      // Phím tắt bôi đen + ấn S để lưu chunk vào SRS
+    } else if (e.code === "KeyS" || e.key === "s" || e.key === "S") {
+      // Phím tắt bôi đen + ấn S để lưu chunk vào SRS (hỗ trợ cả bộ gõ Telex macOS)
       e.preventDefault();
       saveSelectedTextAsChunk();
-    } else if (e.key === "r" || e.key === "R") {
+    } else if (e.code === "KeyR" || e.key === "r" || e.key === "R") {
       var t = $("loopToggle");
       t.checked = !t.checked;
       window.Player.setLoop(t.checked);
@@ -577,9 +608,9 @@ function bindControls() {
       window.Player.nextSegment();
     } else if (e.key === "ArrowLeft") {
       window.Player.prevSegment();
-    } else if (e.key === "v" || e.key === "V") {
+    } else if (e.code === "KeyV" || e.key === "v" || e.key === "V") {
       state.subtitleLevel = state.subtitleLevel >= 1 ? 0 : 1;
-      renderCaption();
+      renderCaption(true);
     }
   });
 
