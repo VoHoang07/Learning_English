@@ -15,7 +15,7 @@ var state = {
   renderedSegmentIndex: -2, // Tránh re-render DOM liên tục khi câu không đổi (giữ vùng bôi đen chuột)
   lastSelectedText: "",     // Lưu vùng text vừa bôi đen chống mất selection khi chuyển focus
   subtitleLevel: 0, // 0 ẩn | 1 hiện Anh + highlight chunk đã lưu | 2 hiện Việt (chỉ khi bấm)
-  isCurtainOpen: false, // Mặc định ĐÓNG RÈM cho Lần 1: Nghe tai chay
+  isCurtainOpen: true, // Mặc định MỞ CHỮ RÕ RÀNG để học ngay lập tức, không che mờ
   cards: [],
   reviewQueue: [],
   currentCard: null,
@@ -174,8 +174,8 @@ function selectLesson(id) {
   var lesson = state.lessons.find(function (l) { return l.id === id; });
   if (!lesson) return;
   state.currentLesson = lesson;
-  state.subtitleLevel = 0;
-  setCurtainState(false); // Reset đóng rèm cho bài học mới
+  state.subtitleLevel = 1;
+  setCurtainState(true); // Luôn mở chữ rõ ràng sẵn sàng
 
   $("openYoutube").href = "https://www.youtube.com/watch?v=" + lesson.youtubeId;
 
