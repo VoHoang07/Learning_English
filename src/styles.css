@@ -157,15 +157,33 @@ kbd {
 .compact-subtitle { padding: 8px 10px; margin-top: auto; }
 .compact-subtitle .subtitle-actions { gap: 6px; }
 
-/* ---------- Cột Phải: MÀN HÌNH CHỮ CHẠY (Transcript Stream) ---------- */
+/* ---------- Cột Phải: MÀN HÌNH CHỮ CHẠY & RÈM CHE LẦN 1 ---------- */
 .transcript-stream-panel {
-  display: flex; flex-direction: column; overflow: hidden; padding: 12px;
+  display: flex; flex-direction: column; overflow: hidden; padding: 12px; position: relative;
 }
-.stream-head-title h2 { margin: 0; font-size: 14px; }
+.stream-head-actions { display: flex; align-items: center; gap: 8px; }
+.transcript-wrapper { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Tấm rèm che Lần 1 */
+.curtain-overlay {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(248, 250, 252, 0.94); backdrop-filter: blur(8px);
+  border-radius: 10px; border: 1px dashed #cbd5e1;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  text-align: center; transition: opacity .25s ease, visibility .25s ease;
+}
+.curtain-overlay.revealed { opacity: 0; visibility: hidden; pointer-events: none; }
+.curtain-content { max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.curtain-icon { font-size: 42px; }
+.curtain-content h3 { margin: 0; font-size: 16px; color: #1e293b; }
+.curtain-content p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.curtain-content .btn { padding: 9px 16px; font-size: 13px; margin-top: 4px; }
+
 .transcript-stream-box {
   flex: 1; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column;
   gap: 6px; margin-top: 6px; user-select: text;
 }
+.transcript-stream-box.blur-locked { filter: blur(3px); user-select: none; pointer-events: none; }
 .transcript-stream-box::-webkit-scrollbar { width: 6px; }
 .transcript-stream-box::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 

@@ -39,24 +39,15 @@
       if (!YT) return null;
       return new Promise(function (resolve) {
         try {
-          Player.yt = new YT.Player(containerId, {
-            width: "100%",
-            height: "100%",
-            host: "https://www.youtube-nocookie.com",
-            playerVars: {
-              playsinline: 1,
-              rel: 0,
-              modestbranding: 1,
-              enablejsapi: 1,
-              origin: global.location.origin
-            },
+          var iframe = document.getElementById(containerId);
+          // Gắn thẳng YT.Player vào thẻ iframe có sẵn
+          Player.yt = new YT.Player(iframe || containerId, {
             events: {
               onReady: function () {
                 Player.ready = true;
                 resolve(Player.yt);
               },
               onError: function (e) {
-                // Lỗi 101 / 150: Video bị chủ sở hữu chặn phát nhúng trên website khác
                 console.warn("[Player] YouTube error code:", e && e.data);
                 var fb = document.getElementById("playerFallback");
                 if (fb) fb.classList.remove("hidden");
@@ -75,8 +66,25 @@
   function loadLesson(youtubeId, segments) {
     Player.segments = segments || [];
     Player.currentIndex = -1;
-    if (!Player.yt || !Player.ready) return;
-    Player.yt.loadVideoById({ videoId: youtubeId, startSeconds: Player.segments[0] ? Player.segments[0].start : 0 });
+    var iframe = document.getElementById("player");
+
+    if (Player.yt && Player.ready && typeof Player.yt.loadVideoById === "function") {
+      try {
+        Player.yt.loadVideoById({
+          videoId: youtubeId,
+          startSeconds: Player.segments[0] ? Player.segments[0].start : 0
+        });
+      } catch (err) {
+        console.warn("[Player] loadVideoById error, falling back to iframe src:", err);
+        if (iframe) {
+          iframe.src = "https://www.youtube-nocookie.com/embed/" + youtubeId + "?enablejsapi=1&playsinline=1&rel=0&modestbranding=1";
+        }
+      }
+    } else if (iframe) {
+      // Khi YT.Player chưa ready, cập nhật thẳng src của iframe để không bao giờ bị đen
+      iframe.src = "https://www.youtube-nocookie.com/embed/" + youtubeId + "?enablejsapi=1&playsinline=1&rel=0&modestbranding=1";
+    }
+
     stopTicker();
     startTicker();
   }

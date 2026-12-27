@@ -15,6 +15,7 @@ var state = {
   renderedSegmentIndex: -2, // Tránh re-render DOM liên tục khi câu không đổi (giữ vùng bôi đen chuột)
   lastSelectedText: "",     // Lưu vùng text vừa bôi đen chống mất selection khi chuyển focus
   subtitleLevel: 0, // 0 ẩn | 1 hiện Anh + highlight chunk đã lưu | 2 hiện Việt (chỉ khi bấm)
+  isCurtainOpen: false, // Mặc định ĐÓNG RÈM cho Lần 1: Nghe tai chay
   cards: [],
   reviewQueue: [],
   currentCard: null,
@@ -135,11 +136,33 @@ function renderLessonPicker() {
   });
 }
 
+function setCurtainState(isOpen) {
+  state.isCurtainOpen = !!isOpen;
+  var overlay = $("curtainOverlay");
+  var streamBox = $("transcriptStream");
+  var toggleBtn = $("toggleCurtainBtn");
+  var modeHint = $("streamModeHint");
+
+  if (overlay) overlay.classList.toggle("revealed", state.isCurtainOpen);
+  if (streamBox) streamBox.classList.toggle("blur-locked", !state.isCurtainOpen);
+
+  if (toggleBtn) {
+    toggleBtn.textContent = state.isCurtainOpen ? "🔒 Đóng rèm (Nghe lại lần 1)" : "👁 Mở lời thoại (Lần 2)";
+  }
+  if (modeHint) {
+    modeHint.textContent = state.isCurtainOpen
+      ? "Lần 2: Bôi đen từ/cụm rồi ấn phím S để lưu"
+      : "Lần 1: Che lời thoại để luyện tai nghe";
+  }
+}
+
 function selectLesson(id) {
   var lesson = state.lessons.find(function (l) { return l.id === id; });
   if (!lesson) return;
   state.currentLesson = lesson;
-  state.subtitleLevel = 1; // Mặc định hiện phụ đề rõ ràng trên màn hình chữ chạy
+  state.subtitleLevel = 0;
+  setCurtainState(false); // Reset đóng rèm cho bài học mới
+
   $("openYoutube").href = "https://www.youtube.com/watch?v=" + lesson.youtubeId;
 
   renderLessonPicker();
@@ -763,9 +786,22 @@ function bindControls() {
     window.Player.setLoop(e.target.checked);
   });
 
+  // Nút mở/đóng rèm che Lần 1 và Lần 2
+  var unlockBtn = $("unlockCurtainBtn");
+  if (unlockBtn) {
+    unlockBtn.addEventListener("click", function () {
+      setCurtainState(true);
+    });
+  }
+  var toggleCurtain = $("toggleCurtainBtn");
+  if (toggleCurtain) {
+    toggleCurtain.addEventListener("click", function () {
+      setCurtainState(!state.isCurtainOpen);
+    });
+  }
+
   $("showEnBtn").addEventListener("click", function () {
-    state.subtitleLevel = Math.max(1, state.subtitleLevel);
-    renderCaption(true);
+    setCurtainState(!state.isCurtainOpen);
   });
   $("showViBtn").addEventListener("click", function () {
     if (!state.currentSegment) return;
@@ -853,8 +889,8 @@ function bindControls() {
     } else if (e.key === "ArrowLeft") {
       window.Player.prevSegment();
     } else if (e.code === "KeyV" || e.key === "v" || e.key === "V") {
-      state.subtitleLevel = state.subtitleLevel >= 1 ? 0 : 1;
-      renderCaption(true);
+      // Bật / tắt rèm che lời thoại (Lần 1 vs Lần 2)
+      setCurtainState(!state.isCurtainOpen);
     }
   });
 
