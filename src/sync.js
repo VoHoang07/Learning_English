@@ -11,8 +11,8 @@
  * (SRS, tiến độ, ghi âm) luôn ở local trình duyệt — xem store.js.
  */
 (function (global) {
-  // TODO: thay bằng "owner/repo" thật sau khi push lên GitHub, ví dụ: "vohoang/Learning_English".
-  var GITHUB_SLUG = "";
+  // Repo thật của project. Khi đổi owner/repo thì cập nhật dòng này.
+  var GITHUB_SLUG = "VoHoang07/Learning_English";
   var BRANCH = "main";
   var LS_URL_KEY = "eih.lessonsUrl";
 
