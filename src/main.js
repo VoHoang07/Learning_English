@@ -684,21 +684,21 @@ function showSceneUI(sceneNum) {
   p3.classList.toggle("active", sceneNum === 3);
 
   if (sceneNum === 1) {
-    b1.textContent = "🟢 Đang học"; b1.className = "phase-lock-badge";
-    b2.textContent = "🔒 Đang khoá"; b2.className = "phase-lock-badge locked";
-    b3.textContent = "🔒 Đang khoá"; b3.className = "phase-lock-badge locked";
+    b1.textContent = "Đang học"; b1.className = "pill-badge";
+    b2.textContent = "🔒"; b2.className = "pill-badge locked";
+    b3.textContent = "🔒"; b3.className = "pill-badge locked";
   } else if (sceneNum === 2) {
-    b1.textContent = "✓ ĐÃ KHOÁ"; b1.className = "phase-lock-badge done";
-    b2.textContent = "🟢 Đang học"; b2.className = "phase-lock-badge";
-    b3.textContent = "🔒 Đang khoá"; b3.className = "phase-lock-badge locked";
+    b1.textContent = "✓"; b1.className = "pill-badge done";
+    b2.textContent = "Đang học"; b2.className = "pill-badge";
+    b3.textContent = "🔒"; b3.className = "pill-badge locked";
     // Tạm dừng player của Scene 1
     if (window.Player.ready && window.Player.yt) window.Player.yt.pauseVideo();
     state.isAnswerRevealed = false;
     refreshSrsUI();
   } else if (sceneNum === 3) {
-    b1.textContent = "✓ ĐÃ KHOÁ"; b1.className = "phase-lock-badge done";
-    b2.textContent = "✓ ĐÃ KHOÁ"; b2.className = "phase-lock-badge done";
-    b3.textContent = "🟢 Đang học"; b3.className = "phase-lock-badge";
+    b1.textContent = "✓"; b1.className = "pill-badge done";
+    b2.textContent = "✓"; b2.className = "pill-badge done";
+    b3.textContent = "Đang học"; b3.className = "pill-badge";
 
     // Di chuyển Player và Caption xuống Scene 3
     var stageInScene1 = $("scene1").querySelector(".stage");

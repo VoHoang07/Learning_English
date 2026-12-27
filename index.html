@@ -25,45 +25,27 @@
     </div>
   </header>
 
-  <section class="phase-bar" aria-label="Tiến độ buổi học">
-    <div id="phaseListen" class="phase">
-      <div class="phase-header-row">
-        <span class="phase-name" id="phaseListenName">1 · Nghe &amp; Lưu Chunks</span>
-        <span class="phase-lock-badge" id="badgeListen">Sẵn sàng</span>
-      </div>
-      <span class="phase-time" id="phaseListenTime">15:00 đếm ngược</span>
-      <div class="phase-track"><div id="phaseListenBar" class="phase-fill"></div></div>
+  <!-- THANH TIẾN ĐỘ 3 CHẶNG TINH GỌN (CAO ĐÚNG 28PX) -->
+  <section class="phase-bar-compact" aria-label="Tiến độ buổi học">
+    <div id="phaseListen" class="phase-pill active">
+      <span class="pill-dot"></span>
+      <span class="pill-name">1 · Nghe (15p)</span>
+      <span class="pill-time" id="phaseListenTime">15:00</span>
+      <span class="pill-badge" id="badgeListen">Đang học</span>
     </div>
-    <div id="phaseChunks" class="phase">
-      <div class="phase-header-row">
-        <span class="phase-name" id="phaseChunksName">2 · Ôn phản xạ Chunks</span>
-        <span class="phase-lock-badge locked" id="badgeChunks">🔒 Đang khoá</span>
-      </div>
-      <span class="phase-time" id="phaseChunksTime">20:00 đếm ngược</span>
-      <div class="phase-track"><div id="phaseChunksBar" class="phase-fill alt"></div></div>
+    <div id="phaseChunks" class="phase-pill">
+      <span class="pill-dot"></span>
+      <span class="pill-name">2 · Ôn Chunks (20p)</span>
+      <span class="pill-time" id="phaseChunksTime">20:00</span>
+      <span class="pill-badge locked" id="badgeChunks">🔒</span>
     </div>
-    <div id="phaseSpeak" class="phase">
-      <div class="phase-header-row">
-        <span class="phase-name" id="phaseSpeakName">3 · Nói &amp; Shadowing</span>
-        <span class="phase-lock-badge locked" id="badgeSpeak">🔒 Đang khoá</span>
-      </div>
-      <span class="phase-time" id="phaseSpeakTime">25:00 đếm ngược</span>
-      <div class="phase-track"><div id="phaseSpeakBar" class="phase-fill alt2"></div></div>
+    <div id="phaseSpeak" class="phase-pill">
+      <span class="pill-dot"></span>
+      <span class="pill-name">3 · Nói/Shadowing (25p)</span>
+      <span class="pill-time" id="phaseSpeakTime">25:00</span>
+      <span class="pill-badge locked" id="badgeSpeak">🔒</span>
     </div>
   </section>
-
-  <!-- MÀN CHỜ TRƯỚC KHI BẮT ĐẦU -->
-  <div id="idleBanner" class="idle-banner">
-    <div class="idle-content">
-      <h3>⚡ Giao thức học tập không ngắt quãng (60-Minute Hard-Lock)</h3>
-      <p>Chọn bài ở Thư viện rồi bấm <strong>▶ BẮT ĐẦU BUỔI HỌC 60P</strong>. Khi đã bắt đầu, đồng hồ sẽ chạy liên tục không thể tạm dừng để bảo vệ bạn khỏi bị cuốn giờ và burn out:</p>
-      <div class="protocol-steps">
-        <div class="step-box"><strong>15 phút Nghe:</strong> Chỉ tập trung nghe và bôi đen nhặt cụm (S).</div>
-        <div class="step-box"><strong>20 phút Ôn Chunks:</strong> Khoá Scene 1, lật thẻ phản xạ nói to tiếng Anh.</div>
-        <div class="step-box"><strong>25 phút Shadowing:</strong> Khoá SRS, bật A-B loop + thu âm nói đuổi theo ca sĩ/người nói.</div>
-      </div>
-    </div>
-  </div>
 
   <main class="layout-container">
     <!-- SCENE 1: BỐ CỤC KHOA HỌC DUAL-FOCUS (Sub to sát đáy video + Cột ngữ cảnh 3 câu bên phải) -->
@@ -302,12 +284,12 @@
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
-<script src="src/srs.js?v=4"></script>
-<script src="src/store.js?v=4"></script>
-<script src="src/translate.js?v=4"></script>
-<script src="src/sync.js?v=4"></script>
-<script src="src/player.js?v=4"></script>
-<script src="src/recorder.js?v=4"></script>
-<script src="src/main.js?v=4"></script>
+<script src="src/srs.js?v=5"></script>
+<script src="src/store.js?v=5"></script>
+<script src="src/translate.js?v=5"></script>
+<script src="src/sync.js?v=5"></script>
+<script src="src/player.js?v=5"></script>
+<script src="src/recorder.js?v=5"></script>
+<script src="src/main.js?v=5"></script>
 </body>
 </html>
