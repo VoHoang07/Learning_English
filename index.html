@@ -19,138 +19,218 @@
     </div>
     <div class="top-actions">
       <span id="streak" class="streak" title="Chuỗi học liên tiếp">🔥 0 ngày</span>
-      <button id="syncBtn" class="btn ghost" type="button">↻ Sync từ GitHub</button>
+      <button id="startSessionBtn" class="btn primary btn-start-session" type="button">▶ BẮT ĐẦU BUỔI HỌC 60P</button>
+      <button id="syncBtn" class="btn ghost" type="button">↻ Sync</button>
       <span id="syncStatus" class="sync-status" aria-live="polite"></span>
     </div>
   </header>
 
   <section class="phase-bar" aria-label="Tiến độ buổi học">
     <div id="phaseListen" class="phase">
-      <span class="phase-name">1 · Nghe</span>
-      <span class="phase-time" id="phaseListenTime">0:00 / 15:00</span>
+      <div class="phase-header-row">
+        <span class="phase-name" id="phaseListenName">1 · Nghe &amp; Lưu Chunks</span>
+        <span class="phase-lock-badge" id="badgeListen">Sẵn sàng</span>
+      </div>
+      <span class="phase-time" id="phaseListenTime">15:00 đếm ngược</span>
       <div class="phase-track"><div id="phaseListenBar" class="phase-fill"></div></div>
     </div>
     <div id="phaseChunks" class="phase">
-      <span class="phase-name">2 · Khung/Chunks</span>
-      <span class="phase-time" id="phaseChunksTime">0:00 / 20:00</span>
+      <div class="phase-header-row">
+        <span class="phase-name" id="phaseChunksName">2 · Ôn phản xạ Chunks</span>
+        <span class="phase-lock-badge locked" id="badgeChunks">🔒 Đang khoá</span>
+      </div>
+      <span class="phase-time" id="phaseChunksTime">20:00 đếm ngược</span>
       <div class="phase-track"><div id="phaseChunksBar" class="phase-fill alt"></div></div>
     </div>
     <div id="phaseSpeak" class="phase">
-      <span class="phase-name">3 · Nói/Shadowing</span>
-      <span class="phase-time" id="phaseSpeakTime">0:00 / 25:00</span>
+      <div class="phase-header-row">
+        <span class="phase-name" id="phaseSpeakName">3 · Nói &amp; Shadowing</span>
+        <span class="phase-lock-badge locked" id="badgeSpeak">🔒 Đang khoá</span>
+      </div>
+      <span class="phase-time" id="phaseSpeakTime">25:00 đếm ngược</span>
       <div class="phase-track"><div id="phaseSpeakBar" class="phase-fill alt2"></div></div>
     </div>
   </section>
 
-  <main class="layout">
-    <aside class="panel library">
-      <div class="panel-head">
-        <h2>Thư viện bài</h2>
-        <select id="topicFilter" aria-label="Lọc chủ đề">
-          <option value="all">Tất cả chủ đề</option>
-          <option value="SWE">SWE</option>
-          <option value="Mock Interview">Mock Interview</option>
-          <option value="E-commerce">E-commerce</option>
-          <option value="Music">Music (Bài hát)</option>
-        </select>
+  <!-- MÀN CHỜ TRƯỚC KHI BẮT ĐẦU -->
+  <div id="idleBanner" class="idle-banner">
+    <div class="idle-content">
+      <h3>⚡ Giao thức học tập không ngắt quãng (60-Minute Hard-Lock)</h3>
+      <p>Chọn bài ở Thư viện rồi bấm <strong>▶ BẮT ĐẦU BUỔI HỌC 60P</strong>. Khi đã bắt đầu, đồng hồ sẽ chạy liên tục không thể tạm dừng để bảo vệ bạn khỏi bị cuốn giờ và burn out:</p>
+      <div class="protocol-steps">
+        <div class="step-box"><strong>15 phút Nghe:</strong> Chỉ tập trung nghe và bôi đen nhặt cụm (S).</div>
+        <div class="step-box"><strong>20 phút Ôn Chunks:</strong> Khoá Scene 1, lật thẻ phản xạ nói to tiếng Anh.</div>
+        <div class="step-box"><strong>25 phút Shadowing:</strong> Khoá SRS, bật A-B loop + thu âm nói đuổi theo ca sĩ/người nói.</div>
       </div>
-      <div id="lessonList" class="lesson-list"></div>
-      <p class="hint">Dữ liệu bài học: <code>data/lessons.json</code>. Chưa có bài? Chạy pipeline ingest (xem README).</p>
-    </aside>
+    </div>
+  </div>
 
-    <section class="panel stage">
-      <div class="player-wrap">
-        <div id="player"></div>
-        <div id="playerFallback" class="player-fallback hidden">
-          <p>Không nhúng được video (mạng/adblock?).</p>
-          <a id="openYoutube" href="#" target="_blank" rel="noopener">Mở trên YouTube ↗</a>
+  <main class="layout-container">
+    <!-- SCENE 1: NGHE & NHẶT CHUNK (Chỉ có Player + Subtitle + Thư viện) -->
+    <section id="scene1" class="scene-view scene-1">
+      <aside class="panel library">
+        <div class="panel-head">
+          <h2>Thư viện bài</h2>
+          <select id="topicFilter" aria-label="Lọc chủ đề">
+            <option value="all">Tất cả chủ đề</option>
+            <option value="SWE">SWE</option>
+            <option value="Mock Interview">Mock Interview</option>
+            <option value="E-commerce">E-commerce</option>
+            <option value="Music">Music (Bài hát)</option>
+          </select>
         </div>
-      </div>
+        <div id="lessonList" class="lesson-list"></div>
+        <p class="hint">Dữ liệu: <code>data/lessons.json</code>. Máy phụ tự động đồng bộ mỗi 6 giờ.</p>
+      </aside>
 
-      <div class="controls">
-        <button id="playBtn" class="btn primary" type="button">▶ Phát / Tạm dừng <kbd>Space</kbd></button>
-        <button id="prevBtn" class="btn" type="button">← Câu trước</button>
-        <button id="nextBtn" class="btn" type="button">Câu sau →</button>
-        <div class="rate-group" role="group" aria-label="Tốc độ phát">
-          <button class="btn rate" type="button" data-rate="0.8">0.8x</button>
-          <button class="btn rate active" type="button" data-rate="1">1.0x</button>
-          <button class="btn rate" type="button" data-rate="1.25">1.25x</button>
+      <section class="panel stage">
+        <div class="scene-header-strip">
+          <span class="scene-tag">SCENE 1 · CHỈ NGHE VÀ BÔI ĐEN LƯU CHUNK (ẤN S)</span>
+          <span id="scene1TimerDisplay" class="scene-countdown">15:00</span>
         </div>
-        <label class="toggle"><input id="loopToggle" type="checkbox" checked /> A-B Loop <kbd>R</kbd></label>
-      </div>
+        <div class="player-wrap">
+          <div id="player"></div>
+          <div id="playerFallback" class="player-fallback hidden">
+            <p>Không nhúng được video (mạng/adblock?).</p>
+            <a id="openYoutube" href="#" target="_blank" rel="noopener">Mở trên YouTube ↗</a>
+          </div>
+        </div>
 
-      <div id="captionBox" class="subtitle">
-        <p id="captionText" class="caption-text">Chọn một bài ở thư viện để bắt đầu.</p>
-        <p id="captionTrans" class="caption-trans hidden"></p>
-        <div class="subtitle-actions">
-          <button id="showEnBtn" class="btn small" type="button">Hiện phụ đề Anh (highlight chunk) <kbd>V</kbd></button>
-          <button id="showViBtn" class="btn small" type="button">Dịch sang tiếng Việt (chỉ khi bấm)</button>
-          <button id="saveSelectionBtn" class="btn small primary" type="button" title="Bôi đen cụm từ rồi bấm nút này hoặc ấn S">➕ Lưu cụm đang bôi đen <kbd>S</kbd></button>
-          <span id="chunkHint" class="hint inline">Bôi đen cụm từ rồi ấn <kbd>S</kbd> (hoặc bấm nút ➕ Lưu) để đưa vào SRS.</span>
+        <div class="controls">
+          <button id="playBtn" class="btn primary" type="button">▶ Phát / Tạm dừng <kbd>Space</kbd></button>
+          <button id="prevBtn" class="btn" type="button">← Câu trước</button>
+          <button id="nextBtn" class="btn" type="button">Câu sau →</button>
+          <div class="rate-group" role="group" aria-label="Tốc độ phát">
+            <button class="btn rate" type="button" data-rate="0.8">0.8x</button>
+            <button class="btn rate active" type="button" data-rate="1">1.0x</button>
+            <button class="btn rate" type="button" data-rate="1.25">1.25x</button>
+          </div>
+          <label class="toggle"><input id="loopToggle" type="checkbox" /> A-B Loop <kbd>R</kbd></label>
         </div>
-      </div>
 
-      <div class="recorder">
-        <div class="recorder-head">
-          <h3>Thu âm &amp; Shadowing</h3>
-          <span id="recStatus" class="hint">Chưa thu. Nói đuổi theo câu mẫu rồi nghe lại.</span>
+        <div id="captionBox" class="subtitle">
+          <p id="captionText" class="caption-text">Chọn một bài ở thư viện để bắt đầu.</p>
+          <p id="captionTrans" class="caption-trans hidden"></p>
+          <div class="subtitle-actions">
+            <button id="showEnBtn" class="btn small" type="button">Hiện phụ đề Anh (highlight chunk) <kbd>V</kbd></button>
+            <button id="showViBtn" class="btn small" type="button">Dịch sang tiếng Việt (chỉ khi bấm)</button>
+            <button id="saveSelectionBtn" class="btn small primary" type="button" title="Bôi đen cụm từ rồi bấm nút này hoặc ấn S">➕ Lưu cụm đang bôi đen <kbd>S</kbd></button>
+            <span id="chunkHint" class="hint inline">Bôi đen cụm từ rồi ấn <kbd>S</kbd> để đưa vào SRS.</span>
+          </div>
         </div>
-        <div class="recorder-controls">
-          <button id="recBtn" class="btn danger" type="button">● Thu âm</button>
-          <button id="recPlayBtn" class="btn" type="button" disabled>▶ Nghe lại</button>
-          <button id="recClearBtn" class="btn ghost" type="button" disabled>Xoá bản thu</button>
-          <span id="recTimer" class="hint">0:00</span>
+      </section>
+    </section>
+
+    <!-- SCENE 2: ÔN PHẢN XẠ SRS (Khoá hoàn toàn video để không xao nhãng) -->
+    <section id="scene2" class="scene-view scene-2 hidden">
+      <div class="scene-center-card">
+        <div class="scene-header-strip srs-strip">
+          <span class="scene-tag">SCENE 2 · KHOÁ VIDEO · ÔN PHẢN XẠ NÓI THÀNH TIẾNG</span>
+          <span id="scene2TimerDisplay" class="scene-countdown">20:00</span>
         </div>
-        <canvas id="waveform" width="720" height="64" aria-label="Sóng âm bản thu"></canvas>
-        <audio id="recAudio" class="hidden" controls></audio>
+
+        <div class="srs-scene-grid">
+          <div class="panel srs-focus-panel">
+            <div class="panel-head">
+              <h2>Thẻ ôn phản xạ Flashcard</h2>
+              <span id="srsDue" class="badge">0 đến hạn</span>
+            </div>
+
+            <!-- Flashcard 2 mặt lớn -->
+            <div id="reviewCard" class="review-card large-card">
+              <div class="card-prompt">
+                <div class="card-tag-row">
+                  <span class="card-side-label">MẶT 1 · NGHĨA TIẾNG VIỆT &amp; CÂU CHE TỪ</span>
+                  <div class="card-tag-actions">
+                    <span id="reviewStreakBadge" class="streak-badge">Chuỗi trôi chảy: 0/3</span>
+                    <button id="deleteCardBtn" class="btn-del-mini" type="button" title="Xoá thẻ này khỏi SRS">✕ Xoá</button>
+                  </div>
+                </div>
+                <p class="review-trans" id="reviewTrans">Chưa có thẻ. Ở Scene 1 bạn bôi đen cụm từ rồi ấn S để thêm.</p>
+                <p class="review-cloze" id="reviewCloze"></p>
+                <button id="revealBtn" class="btn primary card-reveal-btn" type="button">👁 Hiện đáp án tiếng Anh &amp; Âm thanh</button>
+              </div>
+
+              <div id="cardAnswer" class="card-answer hidden">
+                <div class="card-divider"></div>
+                <div class="card-tag-row">
+                  <span class="card-side-label answer-label">MẶT 2 · ĐÁP ÁN &amp; AUDIO MẪU</span>
+                  <button id="reviewPlayAudioBtn" class="btn audio-btn" type="button" title="Nghe lại câu gốc">🔊 Nghe câu mẫu gốc</button>
+                </div>
+                <p class="review-chunk" id="reviewChunk"></p>
+                <p class="review-context" id="reviewContext"></p>
+
+                <p class="grade-label">Tự đánh giá phản xạ thành tiếng (Ép nói ra miệng, không dịch thầm):</p>
+                <div class="grade-row">
+                  <button class="btn grade g0" type="button" data-grade="0">0 · Quên / Dịch thầm</button>
+                  <button class="btn grade g1" type="button" data-grade="1">1 · Hơi khựng</button>
+                  <button class="btn grade g2" type="button" data-grade="2">2 · Trôi chảy ✓</button>
+                </div>
+              </div>
+
+              <p class="hint card-rule">Mastered = 3 lần "Trôi chảy" liên tiếp. Chống ảo giác "đã xem = đã thuộc".</p>
+            </div>
+          </div>
+
+          <aside class="panel srs-sidebar-panel">
+            <div class="panel-head">
+              <h3>Danh sách chunk đã lưu</h3>
+            </div>
+            <div id="chunkList" class="chunk-list"></div>
+          </aside>
+        </div>
       </div>
     </section>
 
-    <aside class="panel srs-panel">
-      <div class="panel-head">
-        <h2>SRS — Thẻ ôn phản xạ</h2>
-        <span id="srsDue" class="badge">0 đến hạn</span>
-      </div>
+    <!-- SCENE 3: NÓI & SHADOWING (Khoá SRS, bật A-B loop + Thu âm to rõ) -->
+    <section id="scene3" class="scene-view scene-3 hidden">
+      <div class="scene-shadow-grid">
+        <section class="panel stage shadow-stage">
+          <div class="scene-header-strip shadow-strip">
+            <span class="scene-tag">SCENE 3 · KHOÁ SRS · SHADOWING LẶP CÂU + THU ÂM</span>
+            <span id="scene3TimerDisplay" class="scene-countdown">25:00</span>
+          </div>
 
-      <!-- Flashcard 2 mặt: Mặt 1 (Prompt tiếng Việt + Cloze) -> Mặt 2 (Chunk tiếng Anh + Audio) -->
-      <div id="reviewCard" class="review-card">
-        <div class="card-prompt">
-          <div class="card-tag-row">
-            <span class="card-side-label">MẶT 1 · GỢI Ý NGHĨA</span>
-            <div class="card-tag-actions">
-              <span id="reviewStreakBadge" class="streak-badge">Chuỗi trôi chảy: 0/3</span>
-              <button id="deleteCardBtn" class="btn-del-mini" type="button" title="Xoá thẻ này khỏi SRS (phím Delete)">✕ Xoá</button>
+          <div id="playerWrapClone" class="shadow-player-box">
+            <!-- Player được tái sử dụng trong Scene 3 -->
+            <p class="hint" style="margin-bottom: 6px;">Nghe ca sĩ/người nói phát âm ở 0.8x -> nói đuổi theo ở 1.0x.</p>
+          </div>
+
+          <div class="recorder large-recorder">
+            <div class="recorder-head">
+              <h3>Thu âm &amp; Audio Journal (IndexedDB)</h3>
+              <span id="recStatus" class="hint">Nói to thành tiếng rồi bấm Nghe lại để tự kiểm chứng giọng.</span>
             </div>
+            <div class="recorder-controls">
+              <button id="recBtn" class="btn danger" type="button">● Bắt đầu thu âm</button>
+              <button id="recPlayBtn" class="btn" type="button" disabled>▶ Nghe lại bản thu</button>
+              <button id="recClearBtn" class="btn ghost" type="button" disabled>Xoá bản thu</button>
+              <span id="recTimer" class="hint">0:00</span>
+            </div>
+            <canvas id="waveform" width="900" height="90" aria-label="Sóng âm bản thu"></canvas>
+            <audio id="recAudio" class="hidden" controls></audio>
           </div>
-          <p class="review-trans" id="reviewTrans">Chưa có thẻ. Bấm vào cụm từ trong phụ đề để thêm.</p>
-          <p class="review-cloze" id="reviewCloze"></p>
-          <button id="revealBtn" class="btn primary small card-reveal-btn" type="button">👁 Hiện đáp án &amp; Âm thanh</button>
-        </div>
-
-        <div id="cardAnswer" class="card-answer hidden">
-          <div class="card-divider"></div>
-          <div class="card-tag-row">
-            <span class="card-side-label answer-label">MẶT 2 · ĐÁP ÁN &amp; AUDIO</span>
-            <button id="reviewPlayAudioBtn" class="btn small audio-btn" type="button" title="Nghe lại câu gốc">🔊 Nghe câu mẫu</button>
-          </div>
-          <p class="review-chunk" id="reviewChunk"></p>
-          <p class="review-context" id="reviewContext"></p>
-
-          <p class="grade-label">Tự đánh giá phản xạ thành tiếng:</p>
-          <div class="grade-row">
-            <button class="btn grade g0" type="button" data-grade="0">0 · Quên / Dịch thầm</button>
-            <button class="btn grade g1" type="button" data-grade="1">1 · Hơi khựng</button>
-            <button class="btn grade g2" type="button" data-grade="2">2 · Trôi chảy ✓</button>
-          </div>
-        </div>
-
-        <p class="hint card-rule">Mastered = 3 lần "Trôi chảy" liên tiếp. Ép nói ra miệng, không nhìn chữ đoán.</p>
+        </section>
       </div>
+    </section>
 
-      <h3 class="subhead">Chunk đã lưu</h3>
-      <div id="chunkList" class="chunk-list"></div>
-    </aside>
+    <!-- MÀN HÌNH HOÀN THÀNH 60 PHÚT -->
+    <section id="sceneFinish" class="scene-view scene-finish hidden">
+      <div class="finish-card">
+        <div class="finish-icon">🎉</div>
+        <h2>Chúc mừng! Bạn đã hoàn thành trọn vẹn 60 phút hôm nay!</h2>
+        <p class="finish-desc">Bạn đã tuân thủ nghiêm ngặt: 15p Nghe/Chunks + 20p Phản xạ SRS + 25p Shadowing nói thành tiếng.</p>
+        <div class="finish-stats">
+          <div class="stat-box"><span class="stat-val">15:00</span><span class="stat-lbl">Nghe &amp; Lưu Chunks</span></div>
+          <div class="stat-box"><span class="stat-val">20:00</span><span class="stat-lbl">Ôn phản xạ SRS</span></div>
+          <div class="stat-box"><span class="stat-val">25:00</span><span class="stat-lbl">Nói &amp; Shadowing</span></div>
+        </div>
+        <p class="finish-rule">Nghỉ ngơi thôi! Đừng học thêm nữa để tránh bị burn out. Hẹn gặp lại bạn vào ngày mai! 🔥</p>
+        <button id="closeFinishBtn" class="btn primary" type="button">Trở về màn hình chính</button>
+      </div>
+    </section>
   </main>
+</div>
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>

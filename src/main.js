@@ -20,9 +20,21 @@ var state = {
   currentCard: null,
   isAnswerRevealed: false, // Quản lý lật thẻ flashcard 2 mặt
   recordingMeta: null, // {lessonId, segmentIndex, startedAt}
-  phase: "listen", // listen | chunks | speak  (đổi theo thao tác chính)
+  phase: "listen", // listen | chunks | speak
   phaseStartedAt: Date.now(),
-  todayKey: todayKey()
+  todayKey: todayKey(),
+  // Giao thức 60-Minute Hard-Lock
+  session: {
+    isRunning: false,
+    activeScene: 1, // 1 | 2 | 3 | 4 (finish)
+    sceneStartTime: 0,
+    sessionStartTime: 0,
+    durations: {
+      1: 15 * 60 * 1000, // 15 phút Nghe & Chunks
+      2: 20 * 60 * 1000, // 20 phút Ôn Chunks
+      3: 25 * 60 * 1000  // 25 phút Shadowing & Thu âm
+    }
+  }
 };
 
 function todayKey(d) {
@@ -71,8 +83,7 @@ function initPlayerThenSync() {
       state.currentSegment = seg;
       renderCaption();
     };
-    window.Player.onLoop = function () { /* có thể tick tiến độ nói ở đây */ };
-    setPhase("listen");
+    window.Player.onLoop = function () { /* lặp lại câu */ };
     syncNow(true);
   });
 }
@@ -259,7 +270,6 @@ function addChunk(chunk, seg) {
     var card = window.SRS.createCard(chunk, vi, seg ? seg.text : "", meta, Date.now());
     state.cards.push(card);
     window.Store.setCards(state.cards);
-    setPhase("chunks");
     state.isAnswerRevealed = false;
     refreshSrsUI();
     renderCaption(true);
@@ -418,7 +428,6 @@ function gradeCurrent(grade) {
   if (idx < 0) return;
   state.cards[idx] = window.SRS.applyGrade(state.cards[idx], grade, Date.now());
   window.Store.setCards(state.cards);
-  setPhase("speak");
   state.isAnswerRevealed = false; // reset lật thẻ cho card kế tiếp
   refreshSrsUI();
 }
@@ -438,7 +447,6 @@ function toggleRecording() {
     $("recBtn").textContent = "■ Dừng";
     $("recBtn").classList.add("recording");
     $("recStatus").textContent = "Đang thu… nói đuổi theo câu mẫu.";
-    setPhase("speak");
   }).catch(function (err) {
     $("recStatus").textContent = "Không mở được micro: " + err.message;
   });
@@ -473,54 +481,155 @@ function onRecordingStopped(blob, durationMs) {
   });
 }
 
-/* ---------------- Phases / tiến độ / streak ---------------- */
-var PHASE_TARGETS = { listen: 15 * 60 * 1000, chunks: 20 * 60 * 1000, speak: 25 * 60 * 1000 };
-
-function setPhase(p) {
-  // Ghi thời gian chặng trước vào tiến độ ngày hôm nay rồi đổi chặng.
-  var now = Date.now();
-  if (state.phase && state.phaseStartedAt) {
-    addPhaseTime(state.phase, now - state.phaseStartedAt);
+/* ---------------- Phases & 60-Minute Hard-Lock Protocol ---------------- */
+function playTransitionTone() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25); // A5
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch (e) {
+    // Trình duyệt chưa cấp audio context thì bỏ qua
   }
-  state.phase = p;
-  state.phaseStartedAt = now;
-  ["listen", "chunks", "speak"].forEach(function (k) {
-    $("phase" + cap(k)).classList.toggle("active", k === p);
-  });
-  renderProgress();
-}
-function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-
-function addPhaseTime(phase, ms) {
-  if (ms <= 0) return;
-  var key = todayKey();
-  state.todayKey = key;
-  var day = window.Store.getDayProgress(key);
-  var field = phase === "listen" ? "listenMs" : phase === "chunks" ? "chunkMs" : "speakMs";
-  day[field] += ms;
-  day.done = totalStudyMs(day) >= PHASE_TARGETS.listen + PHASE_TARGETS.chunks + PHASE_TARGETS.speak;
-  window.Store.saveDayProgress(key, day);
-  if (day.done) bumpStreak(key);
 }
 
-function totalStudyMs(day) { return day.listenMs + day.chunkMs + day.speakMs; }
+function startSession() {
+  if (state.session.isRunning) return;
+  if (!state.currentLesson && state.lessons.length) {
+    selectLesson(state.lessons[0].id);
+  }
 
-function renderProgress() {
-  var day = window.Store.getDayProgress(state.todayKey);
-  // Cộng tạm thời gian chặng hiện tại (chưa chốt khi đổi chặng).
-  var live = Date.now() - state.phaseStartedAt;
-  var totals = {
-    listen: day.listenMs + (state.phase === "listen" ? live : 0),
-    chunks: day.chunkMs + (state.phase === "chunks" ? live : 0),
-    speak: day.speakMs + (state.phase === "speak" ? live : 0)
-  };
-  [["Listen", totals.listen, PHASE_TARGETS.listen],
-   ["Chunks", totals.chunks, PHASE_TARGETS.chunks],
-   ["Speak", totals.speak, PHASE_TARGETS.speak]].forEach(function (row) {
-    var name = row[0], ms = row[1], target = row[2];
-    $("phase" + name + "Time").textContent = fmtMs(ms) + " / " + fmtMs(target);
-    $("phase" + name + "Bar").style.width = Math.min(100, (ms / target) * 100) + "%";
-  });
+  state.session.isRunning = true;
+  state.session.sessionStartTime = Date.now();
+  state.session.activeScene = 1;
+  state.session.sceneStartTime = Date.now();
+
+  $("idleBanner").classList.add("hidden");
+  $("startSessionBtn").classList.add("running");
+  $("startSessionBtn").textContent = "⏳ ĐANG HỌC 60P (KHÔNG DỪNG)";
+
+  showSceneUI(1);
+  playTransitionTone();
+}
+
+function showSceneUI(sceneNum) {
+  state.session.activeScene = sceneNum;
+  state.session.sceneStartTime = Date.now();
+
+  $("scene1").classList.toggle("hidden", sceneNum !== 1);
+  $("scene2").classList.toggle("hidden", sceneNum !== 2);
+  $("scene3").classList.toggle("hidden", sceneNum !== 3);
+  $("sceneFinish").classList.toggle("hidden", sceneNum !== 4);
+
+  // Cập nhật huy hiệu khoá trên thanh tiến độ 3 chặng
+  var b1 = $("badgeListen"), b2 = $("badgeChunks"), b3 = $("badgeSpeak");
+  var p1 = $("phaseListen"), p2 = $("phaseChunks"), p3 = $("phaseSpeak");
+
+  p1.classList.toggle("active", sceneNum === 1);
+  p2.classList.toggle("active", sceneNum === 2);
+  p3.classList.toggle("active", sceneNum === 3);
+
+  if (sceneNum === 1) {
+    b1.textContent = "🟢 Đang học"; b1.className = "phase-lock-badge";
+    b2.textContent = "🔒 Đang khoá"; b2.className = "phase-lock-badge locked";
+    b3.textContent = "🔒 Đang khoá"; b3.className = "phase-lock-badge locked";
+  } else if (sceneNum === 2) {
+    b1.textContent = "✓ ĐÃ KHOÁ"; b1.className = "phase-lock-badge done";
+    b2.textContent = "🟢 Đang học"; b2.className = "phase-lock-badge";
+    b3.textContent = "🔒 Đang khoá"; b3.className = "phase-lock-badge locked";
+    // Tạm dừng player của Scene 1
+    if (window.Player.ready && window.Player.yt) window.Player.yt.pauseVideo();
+    state.isAnswerRevealed = false;
+    refreshSrsUI();
+  } else if (sceneNum === 3) {
+    b1.textContent = "✓ ĐÃ KHOÁ"; b1.className = "phase-lock-badge done";
+    b2.textContent = "✓ ĐÃ KHOÁ"; b2.className = "phase-lock-badge done";
+    b3.textContent = "🟢 Đang học"; b3.className = "phase-lock-badge";
+
+    // Di chuyển Player và Caption xuống Scene 3
+    var stageInScene1 = $("scene1").querySelector(".stage");
+    var shadowBox = $("playerWrapClone");
+    if (stageInScene1 && shadowBox && !shadowBox.contains(stageInScene1)) {
+      shadowBox.appendChild(stageInScene1);
+    }
+    // Ép bật A-B loop và tốc độ 0.8x cho Shadowing
+    $("loopToggle").checked = true;
+    window.Player.setLoop(true);
+    window.Player.setRate(0.8);
+    document.querySelectorAll(".rate").forEach(function (x) {
+      x.classList.toggle("active", x.getAttribute("data-rate") === "0.8");
+    });
+  } else if (sceneNum === 4) {
+    b1.textContent = "✓ HOÀN THÀNH"; b1.className = "phase-lock-badge done";
+    b2.textContent = "✓ HOÀN THÀNH"; b2.className = "phase-lock-badge done";
+    b3.textContent = "✓ HOÀN THÀNH"; b3.className = "phase-lock-badge done";
+    finishSession();
+  }
+}
+
+function transitionToNextScene() {
+  var next = state.session.activeScene + 1;
+  playTransitionTone();
+  if (next <= 3) {
+    showSceneUI(next);
+  } else {
+    showSceneUI(4);
+  }
+}
+
+function finishSession() {
+  state.session.isRunning = false;
+  bumpStreak(state.todayKey);
+  $("startSessionBtn").classList.remove("running");
+  $("startSessionBtn").textContent = "✓ ĐÃ HOÀN THÀNH 60P HÔM NAY";
+  $("startSessionBtn").disabled = true;
+}
+
+function tickSessionTimer() {
+  if (!state.session.isRunning) return;
+
+  var scene = state.session.activeScene;
+  if (scene > 3) return;
+
+  var dur = state.session.durations[scene];
+  var elapsed = Date.now() - state.session.sceneStartTime;
+  var remain = Math.max(0, dur - elapsed);
+
+  // Hiển thị đếm ngược trên thanh bar trên cùng
+  if (scene === 1) {
+    $("phaseListenTime").textContent = fmtMs(remain) + " còn lại";
+    $("phaseListenBar").style.width = Math.min(100, (elapsed / dur) * 100) + "%";
+    $("scene1TimerDisplay").textContent = fmtMs(remain);
+  } else if (scene === 2) {
+    $("phaseListenBar").style.width = "100%";
+    $("phaseChunksTime").textContent = fmtMs(remain) + " còn lại";
+    $("phaseChunksBar").style.width = Math.min(100, (elapsed / dur) * 100) + "%";
+    $("scene2TimerDisplay").textContent = fmtMs(remain);
+  } else if (scene === 3) {
+    $("phaseListenBar").style.width = "100%";
+    $("phaseChunksBar").style.width = "100%";
+    $("phaseSpeakTime").textContent = fmtMs(remain) + " còn lại";
+    $("phaseSpeakBar").style.width = Math.min(100, (elapsed / dur) * 100) + "%";
+    $("scene3TimerDisplay").textContent = fmtMs(remain);
+  }
+
+  // Cập nhật tổng thời gian trên nút Bắt đầu
+  var totalElapsed = Date.now() - state.session.sessionStartTime;
+  var totalRemain = Math.max(0, (60 * 60 * 1000) - totalElapsed);
+  $("startSessionBtn").textContent = "⏳ ĐANG HỌC (" + fmtMs(totalRemain) + ")";
+
+  // Khi hết thời gian scene hiện tại -> TỰ ĐỘNG CHUYỂN VÀ KHOÁ CỨNG
+  if (remain <= 0) {
+    transitionToNextScene();
+  }
 }
 
 function bumpStreak(dayKey) {
@@ -540,12 +649,21 @@ function renderStreak() {
 
 /* ---------------- Controls & phím tắt ---------------- */
 function bindControls() {
+  $("startSessionBtn").addEventListener("click", startSession);
+  var closeFinish = $("closeFinishBtn");
+  if (closeFinish) {
+    closeFinish.addEventListener("click", function () {
+      $("sceneFinish").classList.add("hidden");
+      showSceneUI(1);
+      $("idleBanner").classList.remove("hidden");
+    });
+  }
+
   $("syncBtn").addEventListener("click", function () { syncNow(false); });
   $("topicFilter").addEventListener("change", renderLibrary);
 
   $("playBtn").addEventListener("click", function () {
     window.Player.togglePlay();
-    setPhase(state.subtitleLevel > 0 ? "chunks" : "listen");
   });
   $("prevBtn").addEventListener("click", function () { window.Player.prevSegment(); });
   $("nextBtn").addEventListener("click", function () { window.Player.nextSegment(); });
@@ -564,12 +682,10 @@ function bindControls() {
 
   $("showEnBtn").addEventListener("click", function () {
     state.subtitleLevel = Math.max(1, state.subtitleLevel);
-    setPhase("chunks");
     renderCaption(true);
   });
   $("showViBtn").addEventListener("click", function () {
     state.subtitleLevel = 2;
-    setPhase("chunks");
     renderCaption(true);
   });
 
@@ -659,9 +775,6 @@ function bindControls() {
     }
   });
 
-  // Cập nhật thanh tiến độ mỗi giây (thời gian chặng hiện tại).
-  setInterval(renderProgress, 1000);
-  window.addEventListener("beforeunload", function () {
-    if (state.phase) addPhaseTime(state.phase, Date.now() - state.phaseStartedAt);
-  });
+  // Đồng hồ đếm ngược phiên học 60 phút
+  setInterval(tickSessionTimer, 1000);
 }
