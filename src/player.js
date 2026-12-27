@@ -92,21 +92,24 @@
     Player._bridgeActive = true;
 
     global.addEventListener("message", function (event) {
-      if (typeof event.data !== "string") return;
-      try {
-        var data = JSON.parse(event.data);
-        // YouTube gửi infoDelivery chứa currentTime hoặc playerState
-        if (data.event === "infoDelivery" && data.info) {
-          Player.ready = true;
-          if (typeof data.info.currentTime === "number") {
-            Player.lastCurrentTime = data.info.currentTime;
-            handleTimeUpdate(data.info.currentTime);
-          }
-          if (typeof data.info.playerState === "number") {
-            Player.lastPlayerState = data.info.playerState;
-          }
+      if (!event || !event.data) return;
+      var data = event.data;
+      if (typeof data === "string") {
+        try { data = JSON.parse(data); } catch (e) { return; }
+      }
+      if (typeof data !== "object") return;
+
+      // YouTube gửi infoDelivery chứa currentTime hoặc playerState
+      if (data.event === "infoDelivery" && data.info) {
+        Player.ready = true;
+        if (typeof data.info.currentTime === "number" && !isNaN(data.info.currentTime)) {
+          Player.lastCurrentTime = data.info.currentTime;
+          handleTimeUpdate(data.info.currentTime);
         }
-      } catch (e) {}
+        if (typeof data.info.playerState === "number") {
+          Player.lastPlayerState = data.info.playerState;
+        }
+      }
     });
   }
 
@@ -288,6 +291,7 @@
     nextSegment: nextSegment,
     prevSegment: prevSegment,
     findSegmentIndex: findSegmentIndex,
+    handleTimeUpdate: handleTimeUpdate,
     playSnippet: playSnippet
   });
 })(window);
