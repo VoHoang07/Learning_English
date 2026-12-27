@@ -140,10 +140,8 @@
     var origin = global.location.origin || "https://vohoang07.github.io";
 
     if (iframe) {
-      // Giữ nguyên origin không encode để YouTube nhận diện đúng
-      iframe.src = "https://www.youtube-nocookie.com/embed/" + youtubeId +
-        "?enablejsapi=1&origin=" + origin +
-        "&playsinline=1&rel=0&modestbranding=1&widget_referrer=" + origin;
+      // Dùng URL embed chuẩn của YouTube (không dùng nocookie để tránh bị Chrome chặn đen màn hình)
+      iframe.src = "https://www.youtube.com/embed/" + youtubeId + "?enablejsapi=1&playsinline=1&rel=0";
     }
 
     if (Player.yt && Player.ready && typeof Player.yt.loadVideoById === "function") {
