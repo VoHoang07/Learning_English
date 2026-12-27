@@ -68,7 +68,6 @@ document.addEventListener("DOMContentLoaded", function () {
   state.cards = window.Store.getCards();
   bindControls();
   renderStreak();
-  renderProgress();
   refreshSrsUI();
 
   // 1. Đồng bộ và render bài học + transcript NGAY LẬP TỨC (không chờ YouTube API)
